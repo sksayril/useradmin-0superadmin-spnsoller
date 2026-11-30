@@ -21,7 +21,7 @@ export default function FaqPage() {
         description="Search or filter questions on PM Surya Ghar subsidy, WBSEDCL/CESC net metering, installation timelines, and warranties."
       />
 
-      <section className="bg-[#F6FBF7] py-14">
+      <section className="bg-transparent py-14">
         <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
           <FaqAccordion />
 

@@ -68,9 +68,104 @@ body {
   .animate-corona-spin,
   .animate-sunbeam-pulse,
   .animate-panel-glint,
-  .animate-photon-flow {
+  .animate-photon-flow,
+  .animate-morning-orbit,
+  .animate-morning-sky,
+  .animate-morning-rays {
     animation: none;
   }
+}
+
+@keyframes morningSunriseRise {
+  0% {
+    transform: translate3d(-50%, 110px, 0) scale(0.9);
+  }
+  50% {
+    transform: translate3d(-50%, 10px, 0) scale(1.04);
+  }
+  100% {
+    transform: translate3d(-50%, 110px, 0) scale(0.9);
+  }
+}
+
+@keyframes morningSkyCrossfade {
+  0%,
+  100% {
+    opacity: 0.28;
+  }
+  50% {
+    opacity: 0.92;
+  }
+}
+
+@keyframes morningRaysGlow {
+  0%,
+  100% {
+    opacity: 0.42;
+    transform: translate3d(-50%, 0, 0) scale(0.98);
+  }
+  50% {
+    opacity: 0.78;
+    transform: translate3d(-50%, -10px, 0) scale(1.06);
+  }
+}
+
+.animate-morning-orbit {
+  animation: morningSunriseRise 20s ease-in-out infinite;
+}
+
+.animate-morning-sky {
+  animation: morningSkyCrossfade 20s ease-in-out infinite;
+}
+
+.animate-morning-rays {
+  animation: morningRaysGlow 14s ease-in-out infinite;
+}
+
+@keyframes morningSunriseRise {
+  0% {
+    transform: translate3d(-50%, 110px, 0) scale(0.9);
+  }
+  50% {
+    transform: translate3d(-50%, 10px, 0) scale(1.04);
+  }
+  100% {
+    transform: translate3d(-50%, 110px, 0) scale(0.9);
+  }
+}
+
+@keyframes morningSkyCrossfade {
+  0%,
+  100% {
+    opacity: 0.28;
+  }
+  50% {
+    opacity: 0.92;
+  }
+}
+
+@keyframes morningRaysGlow {
+  0%,
+  100% {
+    opacity: 0.42;
+    transform: translate3d(-50%, 0, 0) scale(0.98);
+  }
+  50% {
+    opacity: 0.78;
+    transform: translate3d(-50%, -10px, 0) scale(1.06);
+  }
+}
+
+.animate-morning-orbit {
+  animation: morningSunriseRise 20s ease-in-out infinite;
+}
+
+.animate-morning-sky {
+  animation: morningSkyCrossfade 20s ease-in-out infinite;
+}
+
+.animate-morning-rays {
+  animation: morningRaysGlow 14s ease-in-out infinite;
 }
 
 @keyframes sunFloat3D {

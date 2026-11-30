@@ -19,7 +19,7 @@ export default function ProjectsPage() {
         description="Filter our residential, commercial, and hybrid solar deployments generating clean power across Kolkata and West Bengal."
       />
 
-      <section className="bg-[#F6FBF7] py-14">
+      <section className="bg-transparent py-14">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <ProjectsGallery />
         </div>

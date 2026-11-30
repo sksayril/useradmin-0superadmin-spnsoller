@@ -1,10 +1,8 @@
 import React from "react";
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { CardBackdropImage } from "@/components/landing/CardBackdropImage";
 import { FaqAccordion } from "@/components/landing/FaqAccordion";
-import { SolarHero3D } from "@/components/landing/SolarHero3D";
 import { SubsidyCalculator } from "@/components/landing/SubsidyCalculator";
 import { formatINR } from "@/lib/formatters";
 import {
@@ -25,36 +23,38 @@ export const metadata: Metadata = {
 export default function LandingPage() {
   return (
     <main>
-      {/* 1. Hero Section with Animated 3D Sun & Glowing Solar Panel */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-[#F2FBF5] via-white to-[#ECFDF3] py-12 sm:py-16 lg:py-20">
+      {/* 1. Hero Section with Morning Sunrise Video Background */}
+      <section className="relative flex min-h-[540px] items-center overflow-hidden bg-transparent py-16 sm:py-24 lg:py-28">
         <div
-          className="pointer-events-none absolute inset-0 opacity-15"
+          className="pointer-events-none absolute inset-0 overflow-hidden"
           aria-hidden="true"
         >
-          <Image
-            src={SOLAR_IMAGES.closeup}
-            alt=""
-            fill
-            sizes="100vw"
-            priority
-            className="object-cover"
-          />
-          <div className="absolute inset-0 bg-gradient-to-r from-white via-white/80 to-emerald-50/60" />
+          <video
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="metadata"
+            poster="/images/solar/sunrise-dawn.jpg"
+            className="h-full w-full object-cover"
+          >
+            <source src="/videos/morning-sunrise-hero.mp4" type="video/mp4" />
+          </video>
         </div>
 
-        <div className="relative z-10 mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
-          <div className="lg:col-span-6">
-            <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50/90 px-3.5 py-1.5 text-xs font-bold text-[#0A7A25]">
+        <div className="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="max-w-2xl">
+            <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50/95 px-3.5 py-1.5 text-xs font-bold text-[#0A7A25] shadow-xs">
               <span className="h-2 w-2 rounded-full bg-amber-400" />
               <span>PM Surya Ghar: Subsidy Up to ₹78,000</span>
             </div>
 
-            <h1 className="mt-5 text-4xl font-extrabold leading-[1.1] tracking-tight text-slate-900 sm:text-5xl lg:text-[54px]">
+            <h1 className="mt-5 text-4xl font-extrabold leading-[1.1] tracking-tight text-slate-950 sm:text-5xl lg:text-[56px]">
               Power Your Future with{" "}
-              <span className="text-[#0A7A25]">Smart Solar Energy</span>
+              <span className="text-[#07661F]">Smart Solar Energy</span>
             </h1>
 
-            <p className="mt-5 max-w-xl text-base leading-relaxed text-slate-600">
+            <p className="mt-5 max-w-xl text-base font-medium leading-relaxed text-slate-800">
               {SPN_COMPANY.legalName} ({SPN_COMPANY.brandName}) designs and
               commissions high-efficiency residential, commercial, on-grid,
               off-grid, and hybrid solar systems with complete net-metering and
@@ -70,43 +70,44 @@ export default function LandingPage() {
               </Link>
               <Link
                 href="/subsidy"
-                className="rounded-xl border border-emerald-200 bg-white px-5 py-3.5 text-sm font-bold text-slate-800 hover:bg-emerald-50"
+                className="rounded-xl border border-emerald-200 bg-white/95 px-5 py-3.5 text-sm font-bold text-slate-800 hover:bg-emerald-50"
               >
                 PM Surya Ghar Calculator
               </Link>
             </div>
 
-            <div className="mt-8 grid grid-cols-3 gap-4 border-t border-slate-200/80 pt-6">
+            <div className="mt-8 grid max-w-xl grid-cols-3 gap-4 rounded-2xl border border-white/75 bg-white/80 p-4 backdrop-blur-sm sm:p-5">
               <div>
                 <p className="text-xl font-extrabold text-slate-900 sm:text-2xl">
                   ₹78,000
                 </p>
-                <p className="text-xs text-slate-600">Max Residential Subsidy</p>
+                <p className="text-xs font-medium text-slate-700">
+                  Max Residential Subsidy
+                </p>
               </div>
               <div>
                 <p className="text-xl font-extrabold text-[#0A7A25] sm:text-2xl">
                   25 Years
                 </p>
-                <p className="text-xs text-slate-600">Performance Warranty</p>
+                <p className="text-xs font-medium text-slate-700">
+                  Performance Warranty
+                </p>
               </div>
               <div>
                 <p className="text-xl font-extrabold text-slate-900 sm:text-2xl">
                   Up to 90%
                 </p>
-                <p className="text-xs text-slate-600">Monthly Bill Reduction</p>
+                <p className="text-xs font-medium text-slate-700">
+                  Monthly Bill Reduction
+                </p>
               </div>
             </div>
-          </div>
-
-          {/* 3D Animated Sun + Solar Panel Hero Showcase */}
-          <div className="lg:col-span-6">
-            <SolarHero3D />
           </div>
         </div>
       </section>
 
       {/* 2. About Preview Card */}
-      <section className="border-t border-slate-100 bg-white py-14">
+      <section className="border-t border-white/30 bg-white/15 py-14">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="group relative grid grid-cols-1 items-center gap-8 overflow-hidden rounded-3xl border border-emerald-200/70 p-7 shadow-xs lg:grid-cols-12 lg:p-10">
             <CardBackdropImage src={SOLAR_IMAGES.engineer} tone="light" />
@@ -137,7 +138,7 @@ export default function LandingPage() {
       </section>
 
       {/* 3. Solutions Preview Cards */}
-      <section className="bg-[#F6FBF7] py-14">
+      <section className="bg-transparent py-14">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
@@ -185,7 +186,7 @@ export default function LandingPage() {
       </section>
 
       {/* 4. PM Surya Ghar Subsidy Preview */}
-      <section className="bg-white py-14">
+      <section className="bg-white/15 py-14">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
@@ -233,7 +234,7 @@ export default function LandingPage() {
       </section>
 
       {/* 5. 5-Step Process Preview */}
-      <section className="bg-[#042815] py-14 text-white">
+      <section className="bg-[#042815]/68 py-14 text-white backdrop-blur-[2px]">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
@@ -277,7 +278,7 @@ export default function LandingPage() {
       </section>
 
       {/* 6. Projects & FAQ Preview */}
-      <section className="bg-[#F6FBF7] py-14">
+      <section className="bg-transparent py-14">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>

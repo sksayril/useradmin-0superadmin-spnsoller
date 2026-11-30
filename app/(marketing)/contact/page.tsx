@@ -20,7 +20,7 @@ export default function ContactPage() {
         description={`Connect with ${SPN_COMPANY.legalName} for residential & commercial solar quotes and PM Surya Ghar assistance.`}
       />
 
-      <section className="bg-[#F6FBF7] py-14">
+      <section className="bg-transparent py-14">
         <div className="mx-auto grid max-w-7xl grid-cols-1 gap-8 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
           <div className="space-y-5 lg:col-span-5">
             <div className="group relative overflow-hidden rounded-3xl border border-slate-200/90 p-6 shadow-xs">
