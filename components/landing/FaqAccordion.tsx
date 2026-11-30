@@ -64,28 +64,30 @@ export function FaqAccordion({ compact = false }: { compact?: boolean }) {
             >
               <CardBackdropImage src={faq.image} tone="light" />
               <div className="relative z-10">
-                <button
-                  type="button"
-                  aria-expanded={isOpen}
-                  onClick={() => setOpenId(isOpen ? "" : faq.id)}
-                  className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left cursor-pointer"
-                >
-                  <div>
-                    <span className="inline-block rounded bg-emerald-100/90 px-2 py-0.5 text-[10px] font-bold text-[#0A7A25]">
-                      {faq.category}
+                <h3 className="m-0">
+                  <button
+                    type="button"
+                    aria-expanded={isOpen}
+                    onClick={() => setOpenId(isOpen ? "" : faq.id)}
+                    className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left cursor-pointer"
+                  >
+                    <span className="block">
+                      <span className="inline-block rounded bg-emerald-100/90 px-2 py-0.5 text-[10px] font-bold text-[#0A7A25]">
+                        {faq.category}
+                      </span>
+                      <span className="mt-1 block text-sm font-bold text-slate-900">
+                        {faq.question}
+                      </span>
                     </span>
-                    <h3 className="mt-1 text-sm font-bold text-slate-900">
-                      {faq.question}
-                    </h3>
-                  </div>
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/90 text-sm font-bold text-slate-700 shadow-2xs">
-                    {isOpen ? "−" : "+"}
-                  </span>
-                </button>
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/90 text-sm font-bold text-slate-700 shadow-2xs">
+                      {isOpen ? "−" : "+"}
+                    </span>
+                  </button>
+                </h3>
                 {isOpen && (
-                  <div className="border-t border-slate-200/70 bg-white/80 px-5 py-3.5 text-xs leading-relaxed text-slate-700 sm:text-sm">
+                  <p className="border-t border-slate-200/70 bg-white/80 px-5 py-3.5 text-xs leading-relaxed text-slate-700 sm:text-sm">
                     {faq.answer}
-                  </div>
+                  </p>
                 )}
               </div>
             </div>

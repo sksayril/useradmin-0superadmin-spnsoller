@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { NAV_LINKS } from "@/lib/spn-solar-data";
@@ -12,38 +13,21 @@ export function SiteNavbar() {
   const [portalsOpen, setPortalsOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-white/40 bg-white/60 backdrop-blur-md">
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
-        {/* Brand */}
-        <Link href="/" className="flex items-center gap-2.5 shrink-0">
-          <svg
-            viewBox="0 0 48 48"
-            fill="none"
-            className="h-9 w-9 shrink-0"
-            aria-hidden="true"
-          >
-            <defs>
-              <linearGradient id="navHex" x1="6" y1="4" x2="42" y2="44" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stopColor="#FACC15" />
-                <stop offset="45%" stopColor="#16A34A" />
-                <stop offset="100%" stopColor="#065F46" />
-              </linearGradient>
-            </defs>
-            <path
-              d="M24 3L42.1865 13.5V34.5L24 45L5.81347 34.5V13.5L24 3Z"
-              fill="url(#navHex)"
-            />
-            <circle cx="24" cy="24" r="7.5" fill="#FFFFFF" fillOpacity="0.92" />
-            <circle cx="24" cy="24" r="4" fill="#16A34A" />
-          </svg>
-          <div className="leading-tight">
-            <span className="block text-base font-extrabold tracking-tight text-slate-900">
-              SPN Solar Energy
-            </span>
-            <span className="block text-[10.5px] font-medium text-emerald-700">
-              SPN Services Pvt. Ltd.
-            </span>
-          </div>
+    <header className="sticky top-0 z-40 border-b border-white/50 bg-white/80 backdrop-blur-md">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-2 sm:px-6 lg:px-8">
+        {/* Brand Logo */}
+        <Link
+          href="/"
+          className="flex shrink-0 items-center transition-opacity hover:opacity-90"
+        >
+          <Image
+            src="/images/spn-logo.png"
+            alt="SPN Services Pvt. Ltd. — Solar Installation & Services"
+            width={974}
+            height={440}
+            priority
+            className="h-11 w-auto object-contain sm:h-12 lg:h-14"
+          />
         </Link>
 
         {/* Desktop Links */}

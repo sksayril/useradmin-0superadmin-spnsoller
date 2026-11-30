@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { NAV_LINKS, SPN_COMPANY } from "@/lib/spn-solar-data";
 
@@ -113,35 +114,17 @@ export function SiteFooter() {
       <div className="mx-auto grid max-w-7xl grid-cols-1 gap-8 px-4 py-12 sm:px-6 md:grid-cols-2 lg:grid-cols-12 lg:px-8">
         {/* Col 1: Brand + Social Icons */}
         <div className="lg:col-span-4">
-          <Link href="/" className="inline-flex items-center gap-2.5">
-            <svg
-              viewBox="0 0 48 48"
-              fill="none"
-              className="h-10 w-10 shrink-0"
-              aria-hidden="true"
-            >
-              <defs>
-                <linearGradient id="footerHex" x1="6" y1="4" x2="42" y2="44" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stopColor="#FACC15" />
-                  <stop offset="50%" stopColor="#22C55E" />
-                  <stop offset="100%" stopColor="#065F46" />
-                </linearGradient>
-              </defs>
-              <path
-                d="M24 3L42.1865 13.5V34.5L24 45L5.81347 34.5V13.5L24 3Z"
-                fill="url(#footerHex)"
-              />
-              <circle cx="24" cy="24" r="7.5" fill="#FFFFFF" fillOpacity="0.92" />
-              <circle cx="24" cy="24" r="4" fill="#16A34A" />
-            </svg>
-            <div>
-              <span className="block text-lg font-extrabold text-white">
-                {SPN_COMPANY.brandName}
-              </span>
-              <span className="block text-[11px] font-medium text-emerald-300">
-                {SPN_COMPANY.legalName}
-              </span>
-            </div>
+          <Link
+            href="/"
+            className="inline-flex items-center rounded-2xl bg-white/95 px-4 py-2.5 shadow-md ring-1 ring-emerald-200/40 transition-transform hover:scale-[1.01]"
+          >
+            <Image
+              src="/images/spn-logo.png"
+              alt="SPN Services Pvt. Ltd. — Solar Installation & Services"
+              width={974}
+              height={440}
+              className="h-14 w-auto object-contain sm:h-[70px]"
+            />
           </Link>
 
           <p className="mt-3.5 max-w-sm text-xs leading-relaxed text-emerald-100/80">
