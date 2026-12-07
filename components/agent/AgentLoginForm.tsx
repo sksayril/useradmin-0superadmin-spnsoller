@@ -14,26 +14,49 @@ import {
 import { GoogleIcon } from "@/components/user/UserIcons";
 import { useAgentApp } from "./AgentAppContext";
 
-/** Mobile-style Agent Login form using dummy data and routing into /agent/home. */
+/** Mobile-style Agent Login form backed by Branch Coordinator MongoDB auth + Demo Login. */
 export function AgentLoginForm() {
   const router = useRouter();
-  const { setAgentProfile } = useAgentApp();
+  const { hydrateFromServerPayload } = useAgentApp();
 
-  const [identifier, setIdentifier] = useState<string>(
-    DEMO_AGENT_PROFILE.email
-  );
+  const [identifier, setIdentifier] = useState<string>("");
   const [password, setPassword] = useState<string>("");
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const completeAgentLogin = async (name: string, emailOrPhone: string) => {
+  const performLogin = async (payload: {
+    identifier?: string;
+    password?: string;
+    isDemo?: boolean;
+  }) => {
     setIsSubmitting(true);
     try {
-      setAgentProfile(name, emailOrPhone);
-      await new Promise((resolve) => setTimeout(resolve, 250));
+      const response = await fetch("/api/agent/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+
+      const data = (await response.json()) as {
+        error?: string;
+        isDemo?: boolean;
+        agent?: Record<string, unknown>;
+        branch?: Record<string, unknown>;
+      };
+
+      if (!response.ok) {
+        setInfo(null);
+        setError(data.error || "Invalid Coordinator / Agent credentials.");
+        return;
+      }
+
+      hydrateFromServerPayload(data);
       router.push("/agent/home");
+    } catch {
+      setInfo(null);
+      setError("Unable to reach authentication server. Please try again.");
     } finally {
       setIsSubmitting(false);
     }
@@ -45,28 +68,27 @@ export function AgentLoginForm() {
     setInfo(null);
 
     if (!identifier.trim()) {
-      setError("Please enter your email or phone number.");
+      setError("Please enter your Email, Phone Number, or Coordinator Code.");
       return;
     }
     if (!password) {
-      setError("Please enter your password or click Use Demo Agent.");
+      setError("Please enter your password or tap Use Demo Agent.");
       return;
     }
 
-    const displayName =
-      identifier.trim().toLowerCase() === DEMO_AGENT_PROFILE.email
-        ? DEMO_AGENT_PROFILE.name
-        : identifier.split("@")[0].replace(/[._-]+/g, " ");
-
-    await completeAgentLogin(displayName, identifier.trim());
+    await performLogin({
+      identifier: identifier.trim(),
+      password,
+      isDemo: false,
+    });
   };
 
   const handleDemoLogin = async () => {
     setError(null);
     setIdentifier(DEMO_AGENT_PROFILE.email);
     setPassword(DEMO_AGENT_PROFILE.password);
-    setInfo("Signing in as Agent Sayril Amed...");
-    await completeAgentLogin(DEMO_AGENT_PROFILE.name, DEMO_AGENT_PROFILE.email);
+    setInfo("Signing in to Agent App...");
+    await performLogin({ isDemo: true });
   };
 
   return (
@@ -107,7 +129,7 @@ export function AgentLoginForm() {
                 setIdentifier(e.target.value);
                 if (error) setError(null);
               }}
-              placeholder="Email or Phone Number"
+              placeholder="Email, Phone, or Coordinator Code"
               className="w-full bg-transparent text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none"
             />
           </div>

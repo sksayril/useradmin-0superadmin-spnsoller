@@ -4,7 +4,6 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { CripcccodeLogo } from "@/components/brand/CripcccodeLogo";
 import { formatINR } from "@/lib/formatters";
-import { MONTHLY_TARGET_SUMMARY } from "@/lib/agent-dummy-data";
 import {
   BellIcon,
   CartIcon,
@@ -12,6 +11,7 @@ import {
   WalletIcon,
 } from "@/components/user/UserIcons";
 import { useAgentApp } from "./AgentAppContext";
+import { AgentJoiningLetterModal } from "./AgentJoiningLetterModal";
 import {
   ActivityBarIcon,
   CalendarCheckIcon,
@@ -23,12 +23,57 @@ import {
 } from "./AgentIcons";
 import { AgentMobileShell } from "./AgentMobileShell";
 
-/** Agent Home mobile screen matching the left screen of Image 2. */
+/** Agent Home mobile screen linked to assigned Branch & Branch Target. */
 export function AgentHomeView() {
-  const { agent, walletBalance, checkInTime, checkOutTime, meetingsCount } =
-    useAgentApp();
+  const {
+    agent,
+    walletBalance,
+    checkInTime,
+    checkOutTime,
+    meetingsCount,
+    logSolarSale,
+  } = useAgentApp();
   const [addMoneyOpen, setAddMoneyOpen] = useState(false);
+  const [letterOpen, setLetterOpen] = useState(false);
+  const [saleOpen, setSaleOpen] = useState(false);
+  const [saleTitle, setSaleTitle] = useState("");
+  const [saleAmount, setSaleAmount] = useState("");
+  const [saleKw, setSaleKw] = useState("3");
+  const [savingSale, setSavingSale] = useState(false);
   const [period, setPeriod] = useState("This Month");
+
+  const targetAmt = agent.monthlyTarget || 0;
+  const achievedAmt = agent.achievedAmount || 0;
+  const remainingAmt = Math.max(0, targetAmt - achievedAmt);
+  const targetPct =
+    targetAmt > 0 ? Math.min(100, Math.round((achievedAmt / targetAmt) * 100)) : 0;
+
+  const branchPct =
+    agent.branchTarget > 0
+      ? Math.min(
+          100,
+          Math.round((agent.branchAchieved / agent.branchTarget) * 100)
+        )
+      : 0;
+
+  const handleSaleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const numAmt = Number(saleAmount) || 0;
+    if (saleTitle.trim().length < 2 || numAmt <= 0) return;
+    setSavingSale(true);
+    const ok = await logSolarSale({
+      title: saleTitle.trim(),
+      amount: numAmt,
+      kw: Number(saleKw) || 0,
+    });
+    setSavingSale(false);
+    if (ok) {
+      setSaleTitle("");
+      setSaleAmount("");
+      setSaleKw("3");
+      setSaleOpen(false);
+    }
+  };
 
   const formattedWallet = new Intl.NumberFormat("en-IN", {
     minimumFractionDigits: 2,
@@ -73,7 +118,44 @@ export function AgentHomeView() {
             <span>Hello, {agent.name}</span>
             <span aria-hidden="true">👋</span>
           </h1>
-          <p className="text-xs text-slate-500">Welcome back, Agent</p>
+          <p className="text-xs text-slate-500">
+            {agent.designation} · {agent.agentCode}
+          </p>
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-200/80 bg-emerald-50/75 px-3 py-2 text-[11px]">
+            <span className="font-bold text-[#0E7A26]">
+              Branch: {agent.branch} ({agent.branchCode})
+            </span>
+            <span className="font-semibold text-emerald-800">
+              Mgr: {agent.branchAdminName}
+            </span>
+          </div>
+          <div className="mt-2 grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              onClick={() => setLetterOpen(true)}
+              className="flex items-center justify-between rounded-xl border border-emerald-200 bg-white px-3 py-2 text-left text-[11px] font-bold text-slate-800 shadow-2xs hover:border-emerald-400 cursor-pointer"
+            >
+              <span>Joining Letter</span>
+              <span
+                className={`rounded-full px-1.5 py-0.5 text-[9.5px] font-extrabold ${
+                  agent.joiningLetterStatus === "Issued"
+                    ? "bg-emerald-100 text-[#0E7A26]"
+                    : "bg-amber-100 text-amber-800"
+                }`}
+              >
+                {agent.joiningLetterStatus === "Issued" ? "View" : "Pending"}
+              </span>
+            </button>
+            <Link
+              href="/agent/profile"
+              className="flex items-center justify-between rounded-xl border border-emerald-200 bg-white px-3 py-2 text-[11px] font-bold text-slate-800 shadow-2xs hover:border-emerald-400"
+            >
+              <span>Official ID Card</span>
+              <span className="text-[10px] font-extrabold text-[#0E7A26]">
+                View →
+              </span>
+            </Link>
+          </div>
         </div>
 
         {/* Wallet Balance Card */}
@@ -130,7 +212,7 @@ export function AgentHomeView() {
 
         {/* My Target Progress */}
         <section className="mt-5">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <TargetIcon className="h-4 w-4 text-[#15803D]" />
               <h2 className="text-sm font-bold text-slate-900">
@@ -138,43 +220,66 @@ export function AgentHomeView() {
               </h2>
             </div>
 
-            <select
-              aria-label="Target period"
-              value={period}
-              onChange={(e) => setPeriod(e.target.value)}
-              className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] font-semibold text-slate-700 focus:outline-none"
-            >
-              <option value="This Month">This Month</option>
-              <option value="Last Month">Last Month</option>
-            </select>
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => setSaleOpen(true)}
+                className="rounded-lg bg-[#0E7A26] px-2.5 py-1 text-[11px] font-bold text-white hover:bg-[#0A611D] cursor-pointer"
+              >
+                + Log Sale
+              </button>
+              <select
+                aria-label="Target period"
+                value={period}
+                onChange={(e) => setPeriod(e.target.value)}
+                className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] font-semibold text-slate-700 focus:outline-none"
+              >
+                <option value="This Month">This Month</option>
+                <option value="Last Month">Last Month</option>
+              </select>
+            </div>
           </div>
 
           <div className="mt-2.5 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-[0_2px_12px_rgba(15,23,42,0.04)]">
             <div className="flex items-center gap-4">
-              <TargetProgressRing
-                percent={MONTHLY_TARGET_SUMMARY.percent}
-                size={88}
-              />
+              <TargetProgressRing percent={targetPct} size={88} />
 
               <div className="flex-1 space-y-2 text-xs">
                 <div className="flex items-center justify-between border-b border-slate-100 pb-1.5">
                   <span className="text-slate-500">Target</span>
                   <span className="font-extrabold text-slate-900">
-                    {formatINR(MONTHLY_TARGET_SUMMARY.targetAmount)}
+                    {formatINR(targetAmt)}
                   </span>
                 </div>
                 <div className="flex items-center justify-between border-b border-slate-100 pb-1.5">
                   <span className="text-slate-500">Achieved</span>
                   <span className="font-extrabold text-[#16A34A]">
-                    {formatINR(MONTHLY_TARGET_SUMMARY.achievedAmount)}
+                    {formatINR(achievedAmt)}
                   </span>
                 </div>
                 <div className="flex items-center justify-between">
                   <span className="text-slate-500">Remaining</span>
                   <span className="font-extrabold text-rose-500">
-                    {formatINR(MONTHLY_TARGET_SUMMARY.remainingAmount)}
+                    {formatINR(remainingAmt)}
                   </span>
                 </div>
+              </div>
+            </div>
+
+            <div className="mt-3 border-t border-slate-100 pt-2.5">
+              <div className="flex items-center justify-between text-[11px]">
+                <span className="font-semibold text-slate-600">
+                  Branch Target ({agent.branchCode})
+                </span>
+                <span className="font-bold text-[#0E7A26]">
+                  {formatINR(agent.branchAchieved)} / {formatINR(agent.branchTarget)} ({branchPct}%)
+                </span>
+              </div>
+              <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
+                <div
+                  className="h-full rounded-full bg-[#16A34A]"
+                  style={{ width: `${branchPct}%` }}
+                />
               </div>
             </div>
           </div>
@@ -188,7 +293,7 @@ export function AgentHomeView() {
               <div>
                 <p className="text-[11px] text-slate-500">Total Sales</p>
                 <p className="text-lg font-extrabold text-slate-900">
-                  {MONTHLY_TARGET_SUMMARY.totalSales}
+                  {agent.totalSales}
                 </p>
               </div>
             </div>
@@ -200,7 +305,7 @@ export function AgentHomeView() {
               <div>
                 <p className="text-[11px] text-slate-500">Total Orders</p>
                 <p className="text-lg font-extrabold text-slate-900">
-                  {MONTHLY_TARGET_SUMMARY.totalOrders}
+                  {agent.totalOrders}
                 </p>
               </div>
             </div>
@@ -273,7 +378,92 @@ export function AgentHomeView() {
             </div>
           </div>
         </section>
+
+        {saleOpen && (
+          <div
+            className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-xs"
+            role="dialog"
+            aria-modal="true"
+          >
+            <div className="w-full max-w-sm rounded-2xl bg-white p-5 shadow-2xl">
+              <h3 className="text-base font-extrabold text-slate-900">
+                Log Solar Sale ({agent.branchCode})
+              </h3>
+              <p className="mt-0.5 text-xs text-slate-500">
+                Updates your target &amp; syncs directly to {agent.branch}.
+              </p>
+
+              <form onSubmit={handleSaleSubmit} className="mt-3.5 space-y-3">
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-slate-700">
+                    Customer / Project Title *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={saleTitle}
+                    onChange={(e) => setSaleTitle(e.target.value)}
+                    placeholder="e.g., 3 kW Rooftop — Howrah"
+                    className="h-10 w-full rounded-xl border border-slate-200 px-3 text-sm focus:border-emerald-600 focus:outline-none"
+                  />
+                </div>
+                <div className="grid grid-cols-2 gap-2.5">
+                  <div>
+                    <label className="mb-1 block text-xs font-semibold text-slate-700">
+                      Order Value (₹) *
+                    </label>
+                    <input
+                      type="number"
+                      min={1}
+                      required
+                      value={saleAmount}
+                      onChange={(e) => setSaleAmount(e.target.value)}
+                      placeholder="175000"
+                      className="h-10 w-full rounded-xl border border-slate-200 px-3 text-sm focus:border-emerald-600 focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs font-semibold text-slate-700">
+                      System Size (kW)
+                    </label>
+                    <input
+                      type="number"
+                      step="0.5"
+                      min={0}
+                      value={saleKw}
+                      onChange={(e) => setSaleKw(e.target.value)}
+                      className="h-10 w-full rounded-xl border border-slate-200 px-3 text-sm focus:border-emerald-600 focus:outline-none"
+                    />
+                  </div>
+                </div>
+
+                <div className="flex justify-end gap-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => setSaleOpen(false)}
+                    className="rounded-xl border border-slate-200 px-3.5 py-2 text-xs font-semibold text-slate-700 cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={savingSale}
+                    className="rounded-xl bg-[#0E7A26] px-4 py-2 text-xs font-bold text-white hover:bg-[#0A611D] cursor-pointer"
+                  >
+                    {savingSale ? "Syncing..." : "Save Sale"}
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        )}
       </div>
+
+      <AgentJoiningLetterModal
+        open={letterOpen}
+        agent={agent}
+        onClose={() => setLetterOpen(false)}
+      />
     </AgentMobileShell>
   );
 }

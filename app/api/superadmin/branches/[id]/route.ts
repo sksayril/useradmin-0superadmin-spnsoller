@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
+import bcrypt from "bcryptjs";
 import mongoose from "mongoose";
+import { encryptBranchPassword } from "@/lib/branch-password-crypto";
 import { serializeBranch } from "@/lib/branch-serializer";
 import type { BranchStatus } from "@/lib/branch-types";
 import { connectToDatabase } from "@/lib/mongodb";
@@ -14,6 +16,10 @@ interface UpdateBranchBody {
   phone?: string;
   email?: string;
   adminName?: string;
+  adminEmail?: string;
+  adminPassword?: string;
+  monthlyTarget?: number;
+  targetKw?: number;
   agentsCount?: number;
   revenue?: number;
   cost?: number;
@@ -108,6 +114,45 @@ export async function PATCH(
     if (typeof body.adminName === "string") {
       branch.adminName = body.adminName.trim() || "Unassigned";
     }
+    if (typeof body.adminEmail === "string") {
+      const nextAdminEmail = body.adminEmail.trim().toLowerCase();
+      if (nextAdminEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(nextAdminEmail)) {
+        return NextResponse.json(
+          { error: "Please enter a valid Branch Admin login email." },
+          { status: 400 }
+        );
+      }
+      if (nextAdminEmail) {
+        const dupAdmin = await Branch.findOne({
+          _id: { $ne: branch._id },
+          adminEmail: nextAdminEmail,
+        }).lean();
+        if (dupAdmin) {
+          return NextResponse.json(
+            { error: `Branch Admin email "${nextAdminEmail}" is already in use.` },
+            { status: 409 }
+          );
+        }
+      }
+      branch.adminEmail = nextAdminEmail;
+    }
+    if (typeof body.adminPassword === "string" && body.adminPassword.trim().length > 0) {
+      const cleanPwd = body.adminPassword.trim();
+      if (cleanPwd.length < 4) {
+        return NextResponse.json(
+          { error: "Branch Admin password must be at least 4 characters." },
+          { status: 400 }
+        );
+      }
+      branch.adminPasswordHash = await bcrypt.hash(cleanPwd, 10);
+      branch.adminPasswordEncrypted = encryptBranchPassword(cleanPwd);
+    }
+    if (typeof body.monthlyTarget === "number" && body.monthlyTarget >= 0) {
+      branch.monthlyTarget = body.monthlyTarget;
+    }
+    if (typeof body.targetKw === "number" && body.targetKw >= 0) {
+      branch.targetKw = body.targetKw;
+    }
     if (typeof body.agentsCount === "number" && body.agentsCount >= 0) {
       branch.agentsCount = body.agentsCount;
     }
@@ -134,7 +179,7 @@ export async function PATCH(
     await branch.save();
 
     return NextResponse.json(
-      { branch: serializeBranch(branch.toObject()) },
+      { branch: serializeBranch(branch.toObject(), { includePassword: true }) },
       { status: 200 }
     );
   } catch (error) {

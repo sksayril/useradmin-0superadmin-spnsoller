@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { formatINR } from "@/lib/formatters";
 import {
-  MONTHLY_TARGET_SUMMARY,
   MONTH_ACTIVITY_METRICS,
   TARGET_BY_CATEGORY,
 } from "@/lib/agent-dummy-data";
@@ -19,6 +18,7 @@ import {
   SolarGridIcon,
 } from "@/components/user/UserIcons";
 import { useAgentApp } from "./AgentAppContext";
+import { AgentJoiningLetterModal } from "./AgentJoiningLetterModal";
 import {
   CalendarCheckIcon,
   ClipboardCheckIcon,
@@ -45,8 +45,10 @@ export function AgentTargetView() {
 
   const [activeTab, setActiveTab] = useState<TargetTab>(validTab);
   const [selectedMonth, setSelectedMonth] = useState("Dec 2026");
+  const [letterOpen, setLetterOpen] = useState(false);
 
   const {
+    agent,
     checkInTime,
     checkOutTime,
     markCheckOut,
@@ -55,6 +57,19 @@ export function AgentTargetView() {
     followUpsCount,
     addQuickLead,
   } = useAgentApp();
+
+  const targetAmt = agent.monthlyTarget || 0;
+  const achievedAmt = agent.achievedAmount || 0;
+  const remainingAmt = Math.max(0, targetAmt - achievedAmt);
+  const targetPct =
+    targetAmt > 0 ? Math.min(100, Math.round((achievedAmt / targetAmt) * 100)) : 0;
+  const branchPct =
+    agent.branchTarget > 0
+      ? Math.min(
+          100,
+          Math.round((agent.branchAchieved / agent.branchTarget) * 100)
+        )
+      : 0;
 
   return (
     <AgentMobileShell>
@@ -119,11 +134,17 @@ export function AgentTargetView() {
               </div>
 
               <div className="mt-2.5 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-2xs">
+                <div className="mb-3 flex items-center justify-between rounded-xl border border-emerald-200/70 bg-emerald-50/70 px-3 py-2 text-[11px]">
+                  <span className="font-bold text-[#0E7A26]">
+                    Under Branch: {agent.branch} ({agent.branchCode})
+                  </span>
+                  <span className="font-semibold text-emerald-800">
+                    Branch Goal: {formatINR(agent.branchTarget)} ({branchPct}%)
+                  </span>
+                </div>
+
                 <div className="flex items-center gap-4">
-                  <TargetProgressRing
-                    percent={MONTHLY_TARGET_SUMMARY.percent}
-                    size={88}
-                  />
+                  <TargetProgressRing percent={targetPct} size={88} />
 
                   <div className="flex-1 space-y-2 text-xs">
                     <div className="flex items-center justify-between border-b border-slate-100 pb-1.5">
@@ -132,7 +153,7 @@ export function AgentTargetView() {
                         <span>Target Amount</span>
                       </span>
                       <span className="font-extrabold text-slate-900">
-                        {formatINR(MONTHLY_TARGET_SUMMARY.targetAmount)}
+                        {formatINR(targetAmt)}
                       </span>
                     </div>
                     <div className="flex items-center justify-between border-b border-slate-100 pb-1.5">
@@ -143,7 +164,7 @@ export function AgentTargetView() {
                         <span>Achieved</span>
                       </span>
                       <span className="font-extrabold text-[#16A34A]">
-                        {formatINR(MONTHLY_TARGET_SUMMARY.achievedAmount)}
+                        {formatINR(achievedAmt)}
                       </span>
                     </div>
                     <div className="flex items-center justify-between">
@@ -154,10 +175,28 @@ export function AgentTargetView() {
                         <span>Remaining</span>
                       </span>
                       <span className="font-extrabold text-rose-500">
-                        {formatINR(MONTHLY_TARGET_SUMMARY.remainingAmount)}
+                        {formatINR(remainingAmt)}
                       </span>
                     </div>
                   </div>
+                </div>
+
+                <div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-2.5 text-[11px]">
+                  <span className="text-slate-600">
+                    Joining Letter:{" "}
+                    <strong className="text-slate-900">
+                      {agent.joiningLetterStatus === "Issued"
+                        ? agent.joiningLetterNumber
+                        : "Pending"}
+                    </strong>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setLetterOpen(true)}
+                    className="font-bold text-[#0E7A26] hover:underline cursor-pointer"
+                  >
+                    View Letter →
+                  </button>
                 </div>
               </div>
             </section>
@@ -340,23 +379,33 @@ export function AgentTargetView() {
               <div className="rounded-2xl border border-slate-200/80 bg-white p-4">
                 <p className="text-xs text-slate-500">Total Sales</p>
                 <p className="mt-1 text-2xl font-extrabold text-slate-900">
-                  {MONTHLY_TARGET_SUMMARY.totalSales}
+                  {agent.totalSales}
                 </p>
               </div>
               <div className="rounded-2xl border border-slate-200/80 bg-white p-4">
                 <p className="text-xs text-slate-500">Total Orders</p>
                 <p className="mt-1 text-2xl font-extrabold text-[#15803D]">
-                  {MONTHLY_TARGET_SUMMARY.totalOrders}
+                  {agent.totalOrders}
                 </p>
               </div>
             </div>
             <div className="rounded-2xl border border-slate-200/80 bg-white p-4 text-xs text-slate-600">
-              Conversion Rate: <strong className="text-slate-900">66.7%</strong>{" "}
-              across assigned solar leads this month.
+              Branch Target Achievement:{" "}
+              <strong className="text-slate-900">{targetPct}%</strong> under{" "}
+              <strong className="text-[#0E7A26]">
+                {agent.branch} ({agent.branchCode})
+              </strong>
+              .
             </div>
           </div>
         )}
       </div>
+
+      <AgentJoiningLetterModal
+        open={letterOpen}
+        agent={agent}
+        onClose={() => setLetterOpen(false)}
+      />
     </AgentMobileShell>
   );
 }

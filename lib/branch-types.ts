@@ -10,6 +10,10 @@ export interface BranchDTO {
   phone: string;
   email: string;
   adminName: string;
+  adminEmail: string;
+  adminOriginalPassword?: string;
+  monthlyTarget: number;
+  targetKw: number;
   agentsCount: number;
   revenue: number;
   cost: number;

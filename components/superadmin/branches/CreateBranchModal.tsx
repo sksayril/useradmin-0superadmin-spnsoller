@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import type { BranchDTO, BranchStatus } from "@/lib/branch-types";
 import { formatINR, formatMargin } from "@/lib/formatters";
+import { EyeIcon, EyeOffIcon } from "../auth/AuthIcons";
 import { CloseIcon } from "../panel/PanelIcons";
 
 interface CreateBranchModalProps {
@@ -35,6 +36,16 @@ export function CreateBranchModal({
       ? initialBranch.adminName
       : ""
   );
+  const [adminEmail, setAdminEmail] = useState(
+    initialBranch?.adminEmail ?? ""
+  );
+  const [adminPassword, setAdminPassword] = useState(
+    initialBranch?.adminOriginalPassword ?? ""
+  );
+  const [showPassword, setShowPassword] = useState(false);
+  const [monthlyTarget, setMonthlyTarget] = useState(
+    String(initialBranch?.monthlyTarget ?? 500000)
+  );
   const [agentsCount, setAgentsCount] = useState(
     String(initialBranch?.agentsCount ?? 0)
   );
@@ -63,6 +74,10 @@ export function CreateBranchModal({
     setPhone("");
     setEmail("");
     setAdminName("");
+    setAdminEmail("");
+    setAdminPassword("");
+    setShowPassword(false);
+    setMonthlyTarget("500000");
     setAgentsCount("0");
     setRevenue("0");
     setCost("0");
@@ -76,6 +91,14 @@ export function CreateBranchModal({
     onClose();
   };
 
+  const handleGeneratePassword = () => {
+    const cleanPrefix = (name.trim().replace(/[^a-zA-Z]/g, "").slice(0, 3) || "Spn");
+    const cap = cleanPrefix.charAt(0).toUpperCase() + cleanPrefix.slice(1).toLowerCase();
+    const digits = Math.floor(1000 + Math.random() * 9000);
+    setAdminPassword(`${cap}@${digits}`);
+    setShowPassword(true);
+  };
+
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError(null);
@@ -86,6 +109,22 @@ export function CreateBranchModal({
     }
     if (city.trim().length < 2) {
       setError("City is required.");
+      return;
+    }
+    const cleanAdminName = adminName.trim();
+    const cleanAdminEmail = (adminEmail.trim() || email.trim()).toLowerCase();
+    const cleanAdminPassword = adminPassword.trim();
+
+    if (!isEditing && (cleanAdminName || cleanAdminEmail) && !cleanAdminPassword) {
+      setError("Please enter a Branch Admin password (min 4 chars) or click Auto-Generate.");
+      return;
+    }
+    if (cleanAdminPassword && cleanAdminPassword.length < 4) {
+      setError("Branch Admin password must be at least 4 characters.");
+      return;
+    }
+    if (cleanAdminPassword && !cleanAdminEmail) {
+      setError("Please enter a Branch Admin login email (or branch email).");
       return;
     }
 
@@ -107,7 +146,10 @@ export function CreateBranchModal({
           address: address.trim(),
           phone: phone.trim(),
           email: email.trim(),
-          adminName: adminName.trim() || "Unassigned",
+          adminName: cleanAdminName || "Unassigned",
+          adminEmail: cleanAdminEmail,
+          ...(cleanAdminPassword ? { adminPassword: cleanAdminPassword } : {}),
+          monthlyTarget: Math.max(0, Number(monthlyTarget) || 500000),
           agentsCount: Math.max(0, Number(agentsCount) || 0),
           revenue: numericRevenue,
           cost: numericCost,
@@ -262,41 +304,109 @@ export function CreateBranchModal({
             </div>
           </div>
 
-          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-            <div>
-              <label
-                htmlFor="branch-admin"
-                className="mb-1 block text-xs font-semibold text-slate-700"
+          {/* Branch Admin Credentials Section */}
+          <div className="rounded-xl border border-emerald-200/80 bg-emerald-50/45 p-3.5 space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-xs font-bold text-emerald-900">
+                Branch Admin Login Credentials
+              </p>
+              <button
+                type="button"
+                onClick={handleGeneratePassword}
+                className="rounded-md border border-emerald-300 bg-white px-2 py-0.5 text-[11px] font-semibold text-emerald-700 hover:bg-emerald-50 cursor-pointer"
               >
-                Branch Admin
-              </label>
-              <input
-                id="branch-admin"
-                type="text"
-                value={adminName}
-                onChange={(e) => setAdminName(e.target.value)}
-                placeholder="e.g., Rohan Mukherjee"
-                className="h-10 w-full rounded-lg border border-slate-200 px-3 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
-              />
+                Auto-Generate Password
+              </button>
             </div>
 
-            <div>
-              <label
-                htmlFor="branch-status"
-                className="mb-1 block text-xs font-semibold text-slate-700"
-              >
-                Status
-              </label>
-              <select
-                id="branch-status"
-                value={status}
-                onChange={(e) => setStatus(e.target.value as BranchStatus)}
-                className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
-              >
-                <option value="Active">Active</option>
-                <option value="Growing">Growing</option>
-                <option value="Inactive">Inactive</option>
-              </select>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div>
+                <label
+                  htmlFor="branch-admin"
+                  className="mb-1 block text-xs font-semibold text-slate-700"
+                >
+                  Branch Admin Name
+                </label>
+                <input
+                  id="branch-admin"
+                  type="text"
+                  value={adminName}
+                  onChange={(e) => setAdminName(e.target.value)}
+                  placeholder="e.g., Rohan Mukherjee"
+                  className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="branch-status"
+                  className="mb-1 block text-xs font-semibold text-slate-700"
+                >
+                  Status
+                </label>
+                <select
+                  id="branch-status"
+                  value={status}
+                  onChange={(e) => setStatus(e.target.value as BranchStatus)}
+                  className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                >
+                  <option value="Active">Active</option>
+                  <option value="Growing">Growing</option>
+                  <option value="Inactive">Inactive</option>
+                </select>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="branch-admin-email"
+                  className="mb-1 block text-xs font-semibold text-slate-700"
+                >
+                  Branch Admin Login Email
+                </label>
+                <input
+                  id="branch-admin-email"
+                  type="email"
+                  value={adminEmail}
+                  onChange={(e) => setAdminEmail(e.target.value)}
+                  placeholder="admin.branch@spnsolar.com"
+                  className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="branch-admin-password"
+                  className="mb-1 block text-xs font-semibold text-slate-700"
+                >
+                  Branch Admin Password
+                </label>
+                <div className="relative">
+                  <input
+                    id="branch-admin-password"
+                    type={showPassword ? "text" : "password"}
+                    value={adminPassword}
+                    onChange={(e) => setAdminPassword(e.target.value)}
+                    placeholder={
+                      isEditing
+                        ? "Set or update password"
+                        : "Enter login password (min 4 chars)"
+                    }
+                    className="h-10 w-full rounded-lg border border-slate-200 bg-white pl-3 pr-10 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    aria-label={showPassword ? "Hide password" : "Show password"}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 cursor-pointer"
+                  >
+                    {showPassword ? (
+                      <EyeOffIcon className="h-4 w-4" />
+                    ) : (
+                      <EyeIcon className="h-4 w-4" />
+                    )}
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -353,7 +463,7 @@ export function CreateBranchModal({
             />
           </div>
 
-          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-4">
             <div>
               <label
                 htmlFor="branch-agents"
@@ -367,6 +477,23 @@ export function CreateBranchModal({
                 min={0}
                 value={agentsCount}
                 onChange={(e) => setAgentsCount(e.target.value)}
+                className="h-10 w-full rounded-lg border border-slate-200 px-3 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="branch-target"
+                className="mb-1 block text-xs font-semibold text-slate-700"
+              >
+                Monthly Target (₹)
+              </label>
+              <input
+                id="branch-target"
+                type="number"
+                min={0}
+                value={monthlyTarget}
+                onChange={(e) => setMonthlyTarget(e.target.value)}
                 className="h-10 w-full rounded-lg border border-slate-200 px-3 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
               />
             </div>

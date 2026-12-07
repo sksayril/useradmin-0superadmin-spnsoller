@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+import bcrypt from "bcryptjs";
+import { encryptBranchPassword } from "@/lib/branch-password-crypto";
 import { serializeBranch } from "@/lib/branch-serializer";
 import type { BranchDTO, BranchesSummaryDTO, BranchStatus } from "@/lib/branch-types";
 import { connectToDatabase } from "@/lib/mongodb";
@@ -13,6 +15,10 @@ interface CreateBranchBody {
   phone?: string;
   email?: string;
   adminName?: string;
+  adminEmail?: string;
+  adminPassword?: string;
+  monthlyTarget?: number;
+  targetKw?: number;
   agentsCount?: number;
   revenue?: number;
   cost?: number;
@@ -71,7 +77,9 @@ export async function GET(request: Request) {
         : { revenue: -1, createdAt: -1 };
 
     const allDocs = await Branch.find({}).sort(sortSpec).lean();
-    const allSerialized = allDocs.map(serializeBranch);
+    const allSerialized = allDocs.map((doc) =>
+      serializeBranch(doc, { includePassword: true })
+    );
     const summary = computeSummary(allSerialized);
 
     const filtered = allSerialized.filter((branch) => {
@@ -84,7 +92,8 @@ export async function GET(request: Request) {
         branch.name.toLowerCase().includes(search) ||
         branch.code.toLowerCase().includes(search) ||
         branch.city.toLowerCase().includes(search) ||
-        branch.adminName.toLowerCase().includes(search)
+        branch.adminName.toLowerCase().includes(search) ||
+        branch.adminEmail.toLowerCase().includes(search)
       );
     });
 
@@ -111,6 +120,10 @@ export async function POST(request: Request) {
     const phone = body.phone?.trim() ?? "";
     const email = body.email?.trim().toLowerCase() ?? "";
     const adminName = body.adminName?.trim() || "Unassigned";
+    const adminEmail = (body.adminEmail?.trim().toLowerCase() || email);
+    const adminPassword = body.adminPassword?.trim() ?? "";
+    const monthlyTarget = Math.max(0, Number(body.monthlyTarget ?? 500000) || 500000);
+    const targetKw = Math.max(0, Number(body.targetKw ?? 25) || 25);
     const agentsCount = Math.max(0, Number(body.agentsCount ?? 0) || 0);
     const revenue = Math.max(0, Number(body.revenue ?? 0) || 0);
     const cost = Math.max(0, Number(body.cost ?? 0) || 0);
@@ -137,8 +150,30 @@ export async function POST(request: Request) {
         { status: 400 }
       );
     }
+    if (adminEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(adminEmail)) {
+      return NextResponse.json(
+        { error: "Please enter a valid Branch Admin login email." },
+        { status: 400 }
+      );
+    }
+    if (adminPassword && adminPassword.length < 4) {
+      return NextResponse.json(
+        { error: "Branch Admin password must be at least 4 characters." },
+        { status: 400 }
+      );
+    }
 
     await connectToDatabase();
+
+    if (adminEmail) {
+      const duplicateAdminEmail = await Branch.findOne({ adminEmail }).lean();
+      if (duplicateAdminEmail) {
+        return NextResponse.json(
+          { error: `Branch Admin email "${adminEmail}" is already assigned to another branch.` },
+          { status: 409 }
+        );
+      }
+    }
 
     const escapedName = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     const duplicateName = await Branch.findOne({
@@ -169,6 +204,13 @@ export async function POST(request: Request) {
     const margin =
       revenue > 0 ? Number(((pnl / revenue) * 100).toFixed(1)) : 0;
 
+    const adminPasswordHash = adminPassword
+      ? await bcrypt.hash(adminPassword, 10)
+      : "";
+    const adminPasswordEncrypted = adminPassword
+      ? encryptBranchPassword(adminPassword)
+      : "";
+
     const created = await Branch.create({
       name,
       code,
@@ -178,6 +220,11 @@ export async function POST(request: Request) {
       phone,
       email,
       adminName,
+      adminEmail,
+      adminPasswordHash,
+      adminPasswordEncrypted,
+      monthlyTarget,
+      targetKw,
       agentsCount,
       revenue,
       cost,
@@ -187,7 +234,7 @@ export async function POST(request: Request) {
     });
 
     return NextResponse.json(
-      { branch: serializeBranch(created.toObject()) },
+      { branch: serializeBranch(created.toObject(), { includePassword: true }) },
       { status: 201 }
     );
   } catch (error) {

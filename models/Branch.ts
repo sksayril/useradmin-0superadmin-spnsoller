@@ -54,6 +54,31 @@ const branchSchema = new Schema(
       trim: true,
       maxlength: 100,
     },
+    adminEmail: {
+      type: String,
+      default: "",
+      lowercase: true,
+      trim: true,
+      maxlength: 120,
+    },
+    adminPasswordHash: {
+      type: String,
+      default: "",
+    },
+    adminPasswordEncrypted: {
+      type: String,
+      default: "",
+    },
+    monthlyTarget: {
+      type: Number,
+      default: 500000,
+      min: 0,
+    },
+    targetKw: {
+      type: Number,
+      default: 25,
+      min: 0,
+    },
     agentsCount: {
       type: Number,
       default: 0,
@@ -90,6 +115,19 @@ const branchSchema = new Schema(
 );
 
 export type BranchDocument = InferSchemaType<typeof branchSchema>;
+
+const existingBranchModel = mongoose.models.Branch as
+  | Model<BranchDocument>
+  | undefined;
+if (
+  existingBranchModel &&
+  (!existingBranchModel.schema.path("adminPasswordEncrypted") ||
+    !existingBranchModel.schema.path("adminPasswordHash") ||
+    !existingBranchModel.schema.path("adminEmail") ||
+    !existingBranchModel.schema.path("monthlyTarget"))
+) {
+  mongoose.deleteModel("Branch");
+}
 
 export const Branch: Model<BranchDocument> =
   (mongoose.models.Branch as Model<BranchDocument>) ||

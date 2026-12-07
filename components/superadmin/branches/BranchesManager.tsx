@@ -10,6 +10,7 @@ import type {
   BranchStatus,
 } from "@/lib/branch-types";
 import { formatINR, formatMargin } from "@/lib/formatters";
+import { EyeIcon, EyeOffIcon } from "../auth/AuthIcons";
 import {
   ArrowRightIcon,
   BuildingIcon,
@@ -52,6 +53,23 @@ export function BranchesManager() {
   );
   const [editingBranch, setEditingBranch] = useState<BranchDTO | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [revealedIds, setRevealedIds] = useState<Record<string, boolean>>({});
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+
+  const toggleReveal = (id: string) => {
+    setRevealedIds((prev) => ({ ...prev, [id]: !prev[id] }));
+  };
+
+  const handleCopyPassword = async (id: string, pwd: string) => {
+    if (!pwd) return;
+    try {
+      await navigator.clipboard.writeText(pwd);
+      setCopiedId(id);
+      window.setTimeout(() => setCopiedId((cur) => (cur === id ? null : cur)), 1800);
+    } catch {
+      // Ignore clipboard permission errors
+    }
+  };
 
   const loadBranches = useCallback(async () => {
     setLoading(true);
@@ -377,7 +395,55 @@ export function BranchesManager() {
                       {branch.city}, {branch.state}
                     </td>
                     <td className="py-3 pr-3 text-xs font-medium text-slate-700 whitespace-nowrap">
-                      {branch.adminName}
+                      <div className="font-semibold text-slate-800">
+                        {branch.adminName}
+                      </div>
+                      {branch.adminEmail && (
+                        <div className="text-[11px] text-slate-500">
+                          {branch.adminEmail}
+                        </div>
+                      )}
+                      {branch.adminOriginalPassword ? (
+                        <div className="mt-1 inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px]">
+                          <span className="font-mono text-slate-700">
+                            {revealedIds[branch.id]
+                              ? branch.adminOriginalPassword
+                              : "••••••••"}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => toggleReveal(branch.id)}
+                            aria-label={
+                              revealedIds[branch.id]
+                                ? "Hide branch admin password"
+                                : "Show branch admin password"
+                            }
+                            className="text-slate-500 hover:text-emerald-700 cursor-pointer"
+                          >
+                            {revealedIds[branch.id] ? (
+                              <EyeOffIcon className="h-3.5 w-3.5" />
+                            ) : (
+                              <EyeIcon className="h-3.5 w-3.5" />
+                            )}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              void handleCopyPassword(
+                                branch.id,
+                                branch.adminOriginalPassword ?? ""
+                              )
+                            }
+                            className="text-[10px] font-semibold text-emerald-700 hover:underline cursor-pointer"
+                          >
+                            {copiedId === branch.id ? "Copied" : "Copy"}
+                          </button>
+                        </div>
+                      ) : (
+                        <span className="text-[10.5px] text-slate-400">
+                          No password set
+                        </span>
+                      )}
                     </td>
                     <td className="py-3 pr-3 text-xs font-semibold text-slate-700">
                       {branch.agentsCount}
