@@ -14,8 +14,8 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "Cripcccode — Super Admin Portal",
-    template: "%s | Cripcccode",
+    default: "SPN — Super Admin Portal",
+    template: "%s | SPN",
   },
   description:
     "Business Management Platform for branches, admins, products, agents, and PnL.",

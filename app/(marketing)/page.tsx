@@ -106,6 +106,38 @@ export default function LandingPage() {
         </div>
       </section>
 
+      {/* Customer Portal Login Section */}
+      <section className="border-t border-white/30 bg-emerald-950/90 py-10 text-white">
+        <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-4 px-4 sm:flex-row sm:items-center sm:px-6 lg:px-8">
+          <div>
+            <span className="text-xs font-bold uppercase tracking-wider text-amber-300">
+              Customer Portal
+            </span>
+            <h2 className="mt-1 text-xl font-extrabold sm:text-2xl">
+              Track Your Solar Installation, Token Coins &amp; Warranty Card
+            </h2>
+            <p className="mt-1 text-xs text-emerald-100/80">
+              Log in to your customer account to view your assigned solar panel,
+              installation progress, and redeem token coins.
+            </p>
+          </div>
+          <div className="flex shrink-0 items-center gap-3">
+            <Link
+              href="/user/login"
+              className="rounded-xl bg-[#16A34A] px-5 py-3 text-xs font-bold text-white shadow-sm transition-colors hover:bg-[#15803D]"
+            >
+              Customer Login →
+            </Link>
+            <Link
+              href="/user/signup"
+              className="rounded-xl border border-white/25 bg-white/10 px-4 py-3 text-xs font-bold text-white transition-colors hover:bg-white/20"
+            >
+              Sign Up
+            </Link>
+          </div>
+        </div>
+      </section>
+
       {/* 2. About Preview Card */}
       <section className="border-t border-white/30 bg-white/15 py-14">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">

@@ -63,7 +63,7 @@ export function CripcccodeLogo({
             isLightText ? "text-white" : "text-slate-900"
           }`}
         >
-          Cripcccode
+          SPN
         </span>
         <span
           className={`${subtitleSize} font-medium ${
