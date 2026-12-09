@@ -30,6 +30,17 @@ export async function GET(request: Request) {
         installationAgentName: c.installationAgentName ?? "",
         installationPhotoUrl: c.installationPhotoUrl ?? "",
         installationNotes: c.installationNotes ?? "",
+        installationCompletedAt: c.installationCompletedAt
+          ? new Date(c.installationCompletedAt).toISOString()
+          : null,
+        warrantyYears: 25,
+        warrantyValidUntil: c.installationCompletedAt
+          ? new Date(
+              new Date(c.installationCompletedAt).setFullYear(
+                new Date(c.installationCompletedAt).getFullYear() + 25
+              )
+            ).toISOString()
+          : null,
       },
     });
   } catch (error) {

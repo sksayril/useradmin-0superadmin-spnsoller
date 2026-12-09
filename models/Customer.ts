@@ -127,6 +127,16 @@ const customerSchema = new Schema(
       type: Date,
       default: null,
     },
+    tokenBalance: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+    commissionAmount: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
   },
   {
     timestamps: true,

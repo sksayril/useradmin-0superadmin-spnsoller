@@ -9,7 +9,6 @@ import { UserMobileShell } from "@/components/user/UserMobileShell";
 
 export default function UserWalletPage() {
   const { walletBalance, transactions } = useUserApp();
-  const [addMoneyOpen, setAddMoneyOpen] = useState(false);
 
   const formattedWallet = new Intl.NumberFormat("en-IN", {
     minimumFractionDigits: 2,
@@ -17,10 +16,7 @@ export default function UserWalletPage() {
   }).format(walletBalance);
 
   return (
-    <UserMobileShell
-      addMoneyOpen={addMoneyOpen}
-      onCloseAddMoney={() => setAddMoneyOpen(false)}
-    >
+    <UserMobileShell>
       <div className="px-4 pt-4">
         <header className="flex items-center gap-3">
           <Link
@@ -40,17 +36,10 @@ export default function UserWalletPage() {
                 <WalletIcon className="h-6 w-6" />
               </div>
               <div>
-                <p className="text-xs text-emerald-100">Available Balance</p>
-                <p className="text-2xl font-extrabold">₹{formattedWallet}</p>
+                <p className="text-xs text-emerald-100">Token Coin Balance</p>
+                <p className="text-2xl font-extrabold">{formattedWallet} Coins</p>
               </div>
             </div>
-            <button
-              type="button"
-              onClick={() => setAddMoneyOpen(true)}
-              className="rounded-xl bg-white px-3.5 py-2 text-xs font-bold text-[#0E7A26] cursor-pointer"
-            >
-              + Add Money
-            </button>
           </div>
         </section>
 

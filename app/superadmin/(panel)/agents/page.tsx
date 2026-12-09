@@ -14,7 +14,7 @@ export default function AgentsPage() {
   const [requests, setRequests] = useState<CoordinatorDTO[]>([]);
   const [loading, setLoading] = useState(true);
   const [statusFilter, setStatusFilter] = useState<
-    "All" | "Pending" | "Approved" | "Rejected"
+    "All" | "Pending" | "Active" | "Deactivate" | "Rejected"
   >("Pending");
   const [branchFilter, setBranchFilter] = useState<string>("All");
   const [reviewItem, setReviewItem] = useState<CoordinatorDTO | null>(null);
@@ -95,7 +95,14 @@ export default function AgentsPage() {
 
   const filteredRequests = requests.filter((r) => {
     const statusMatch =
-      statusFilter === "All" || (r.approvalStatus || "Approved") === statusFilter;
+      statusFilter === "All"
+        ? true
+        : statusFilter === "Active"
+        ? (r.approvalStatus || "Approved") === "Approved" &&
+          r.status !== "Inactive"
+        : statusFilter === "Deactivate"
+        ? r.status === "Inactive"
+        : (r.approvalStatus || "Approved") === statusFilter;
     const branchMatch =
       branchFilter === "All" || r.branchId === branchFilter;
     return statusMatch && branchMatch;
@@ -180,7 +187,9 @@ export default function AgentsPage() {
             </select>
 
             <div className="flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 p-0.5">
-              {(["Pending", "Approved", "Rejected", "All"] as const).map(
+              {(
+                ["Pending", "Active", "Deactivate", "Rejected", "All"] as const
+              ).map(
                 (st) => (
                   <button
                     key={st}
