@@ -59,9 +59,17 @@ export function AgentIdCard({
         {/* Overlapping Circular Photo / Avatar */}
         <div className="relative -mt-9 flex justify-center">
           <div className="flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-br from-amber-300 via-emerald-500 to-[#053B1D] p-1 shadow-lg">
-            <div className="flex h-full w-full items-center justify-center rounded-full bg-[#0A7A25] text-2xl font-extrabold text-white">
-              {agent.initials}
-            </div>
+            {agent.profilePhotoUrl ? (
+              <img
+                src={agent.profilePhotoUrl}
+                alt={agent.name}
+                className="h-full w-full rounded-full object-cover bg-white"
+              />
+            ) : (
+              <div className="flex h-full w-full items-center justify-center rounded-full bg-[#0A7A25] text-2xl font-extrabold text-white">
+                {agent.initials}
+              </div>
+            )}
           </div>
           <span
             title="Verified SPN Coordinator"

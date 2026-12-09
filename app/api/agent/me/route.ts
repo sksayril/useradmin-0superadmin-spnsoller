@@ -62,6 +62,7 @@ export async function GET() {
             ? new Date(coordinator.joiningLetterIssuedAt).toISOString()
             : null,
           joiningLetterRemarks: coordinator.joiningLetterRemarks || "",
+          profilePhotoUrl: coordinator.profilePhotoUrl || "",
         },
         branch: {
           id: String(branch._id),

@@ -111,7 +111,22 @@ export function AgentTargetView() {
           )}
         </div>
 
-        {activeTab === "Target" && (
+        {activeTab === "Target" && agent.designation === "Office Employee" && (
+          <div className="mt-5 space-y-4 pb-3">
+            <div className="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4">
+              <p className="text-sm font-bold text-[#0E7A26]">
+                Office Employee — No Sales Target
+              </p>
+              <p className="mt-1 text-xs leading-relaxed text-slate-600">
+                Your role ({agent.designation}) is focused on branch operations,
+                documentation, and office support. Use the Attendance and
+                Activity tabs to log your daily work.
+              </p>
+            </div>
+          </div>
+        )}
+
+        {activeTab === "Target" && agent.designation !== "Office Employee" && (
           <div className="mt-5 space-y-5 pb-3">
             {/* Monthly Target */}
             <section>

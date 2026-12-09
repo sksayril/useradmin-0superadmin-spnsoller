@@ -21,19 +21,18 @@ const AGENT_TABS = [
 
 interface AgentMobileShellProps {
   children: React.ReactNode;
-  addMoneyOpen?: boolean;
-  onCloseAddMoney?: () => void;
 }
 
 /** Mobile-application viewport shell with sticky 5-tab Agent navigation bar. */
 export function AgentMobileShell({
   children,
-  addMoneyOpen = false,
-  onCloseAddMoney,
 }: AgentMobileShellProps) {
   const pathname = usePathname();
-  const { addMoney, toastMessage, clearToast } = useAgentApp();
-  const [customAmount, setCustomAmount] = useState("2500");
+  const { agent, toastMessage, clearToast } = useAgentApp();
+  const visibleTabs =
+    agent.designation === "Office Employee"
+      ? AGENT_TABS.filter((tab) => tab.label !== "Target")
+      : AGENT_TABS;
 
   return (
     <div className="min-h-screen w-full bg-[#E8F5EC] sm:flex sm:items-center sm:justify-center sm:p-4">
@@ -60,7 +59,7 @@ export function AgentMobileShell({
           aria-label="Agent Mobile Navigation"
           className="sticky bottom-0 z-20 grid grid-cols-5 border-t border-slate-200/80 bg-white/95 px-2 py-2 backdrop-blur-sm"
         >
-          {AGENT_TABS.map(({ label, href, Icon }) => {
+          {visibleTabs.map(({ label, href, Icon }) => {
             const isActive =
               pathname === href || pathname.startsWith(`${href}/`);
             return (
@@ -79,74 +78,6 @@ export function AgentMobileShell({
             );
           })}
         </nav>
-
-        {/* Add Money Sheet */}
-        {addMoneyOpen && onCloseAddMoney && (
-          <div className="absolute inset-0 z-40 flex flex-col justify-end bg-slate-950/45 backdrop-blur-xs">
-            <div className="rounded-t-3xl bg-white p-5 shadow-2xl">
-              <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                <h3 className="text-base font-bold text-slate-900">
-                  Add Money to Agent Wallet
-                </h3>
-                <button
-                  type="button"
-                  onClick={onCloseAddMoney}
-                  className="rounded-lg px-2.5 py-1 text-xs font-semibold text-slate-500 hover:bg-slate-100 cursor-pointer"
-                >
-                  Close
-                </button>
-              </div>
-
-              <div className="mt-4 grid grid-cols-4 gap-2">
-                {[1000, 2500, 5000, 10000].map((amt) => (
-                  <button
-                    key={amt}
-                    type="button"
-                    onClick={() => setCustomAmount(String(amt))}
-                    className={`rounded-xl border py-2 text-xs font-bold cursor-pointer ${
-                      Number(customAmount) === amt
-                        ? "border-emerald-600 bg-emerald-50 text-emerald-700"
-                        : "border-slate-200 bg-white text-slate-700"
-                    }`}
-                  >
-                    +₹{amt.toLocaleString("en-IN")}
-                  </button>
-                ))}
-              </div>
-
-              <div className="mt-3">
-                <label
-                  htmlFor="agent-wallet-add"
-                  className="mb-1 block text-xs font-semibold text-slate-600"
-                >
-                  Amount (₹)
-                </label>
-                <input
-                  id="agent-wallet-add"
-                  type="number"
-                  min={100}
-                  value={customAmount}
-                  onChange={(e) => setCustomAmount(e.target.value)}
-                  className="h-11 w-full rounded-xl border border-slate-200 px-3.5 text-sm font-bold text-slate-900 focus:border-emerald-600 focus:outline-none"
-                />
-              </div>
-
-              <button
-                type="button"
-                onClick={() => {
-                  const val = Math.max(0, Number(customAmount) || 0);
-                  if (val > 0) {
-                    addMoney(val);
-                    onCloseAddMoney();
-                  }
-                }}
-                className="mt-4 flex h-11 w-full items-center justify-center rounded-xl bg-[#0E7A26] text-sm font-bold text-white shadow-sm hover:bg-[#0A631D] cursor-pointer"
-              >
-                Add ₹{(Number(customAmount) || 0).toLocaleString("en-IN")} Now
-              </button>
-            </div>
-          </div>
-        )}
       </div>
     </div>
   );

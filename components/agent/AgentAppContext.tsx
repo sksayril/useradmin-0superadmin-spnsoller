@@ -32,6 +32,7 @@ export interface AgentSessionProfile {
   joiningLetterNumber: string;
   joiningLetterIssuedAt: string | null;
   joiningLetterRemarks: string;
+  profilePhotoUrl: string;
   isBranchLinked: boolean;
 }
 
@@ -67,6 +68,7 @@ interface ServerAgentPayload {
     joiningLetterNumber?: string;
     joiningLetterIssuedAt?: string | null;
     joiningLetterRemarks?: string;
+    profilePhotoUrl?: string;
   };
   branch?: {
     code?: string;
@@ -132,6 +134,7 @@ const DEFAULT_AGENT_PROFILE: AgentSessionProfile = {
   joiningLetterIssuedAt: "2026-10-15T09:00:00.000Z",
   joiningLetterRemarks:
     "Authorized Solar Sales & Field Coordinator for rooftop solar surveys, PM Surya Ghar onboarding, and branch customer follow-ups.",
+  profilePhotoUrl: "",
   isBranchLinked: false,
 };
 
@@ -197,6 +200,7 @@ export function AgentAppProvider({ children }: { children: React.ReactNode }) {
       joiningLetterRemarks:
         a.joiningLetterRemarks ||
         "Responsible for rooftop solar customer surveys, PM Surya Ghar subsidy guidance, and branch installations.",
+      profilePhotoUrl: a.profilePhotoUrl || "",
       isBranchLinked: true,
     });
 

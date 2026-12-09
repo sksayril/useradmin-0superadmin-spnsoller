@@ -53,6 +53,7 @@ const NAV_ITEMS: NavItem[] = [
   },
   { label: "My Products", href: "/superadmin/products", Icon: BoxIcon },
   { label: "My Agents", href: "/superadmin/agents", Icon: UsersIcon },
+  { label: "Targets & Commission", href: "/superadmin/targets", Icon: ChartBarIcon },
   { label: "My PnL", href: "/superadmin/pnl", Icon: ChartBarIcon },
   {
     label: "Reports",

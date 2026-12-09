@@ -34,6 +34,20 @@ function serializeCoordinator(doc: {
   joiningLetterIssuedAt?: Date | null;
   joiningLetterRemarks?: string;
   status?: string;
+  onboardingType?: string;
+  approvalStatus?: string;
+  rejectionReason?: string;
+  panNumber?: string;
+  panCardUrl?: string;
+  aadhaarNumber?: string;
+  aadhaarFrontUrl?: string;
+  aadhaarBackUrl?: string;
+  profilePhotoUrl?: string;
+  bankAccountHolder?: string;
+  bankName?: string;
+  bankAccountNumber?: string;
+  bankIfscCode?: string;
+  cancelledChequeUrl?: string;
 }) {
   return {
     id: String(doc._id),
@@ -65,6 +79,20 @@ function serializeCoordinator(doc: {
       : null,
     joiningLetterRemarks: doc.joiningLetterRemarks ?? "",
     status: doc.status ?? "Active",
+    onboardingType: doc.onboardingType ?? "AdminCreated",
+    approvalStatus: doc.approvalStatus ?? "Approved",
+    rejectionReason: doc.rejectionReason ?? "",
+    panNumber: doc.panNumber ?? "",
+    panCardUrl: doc.panCardUrl ?? "",
+    aadhaarNumber: doc.aadhaarNumber ?? "",
+    aadhaarFrontUrl: doc.aadhaarFrontUrl ?? "",
+    aadhaarBackUrl: doc.aadhaarBackUrl ?? "",
+    profilePhotoUrl: doc.profilePhotoUrl ?? "",
+    bankAccountHolder: doc.bankAccountHolder ?? "",
+    bankName: doc.bankName ?? "",
+    bankAccountNumber: doc.bankAccountNumber ?? "",
+    bankIfscCode: doc.bankIfscCode ?? "",
+    cancelledChequeUrl: doc.cancelledChequeUrl ?? "",
   };
 }
 

@@ -16,6 +16,18 @@ export default function BranchMyTargetPage() {
   const [saving, setSaving] = useState(false);
   const [banner, setBanner] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [coordinators, setCoordinators] = useState<
+    {
+      id: string;
+      fullName: string;
+      employeeCode: string;
+      designation: string;
+      monthlyTarget: number;
+      achievedAmount: number;
+      commissionPercent: number;
+    }[]
+  >([]);
+  const [savingCoordId, setSavingCoordId] = useState<string | null>(null);
 
   const loadTarget = useCallback(
     async (month: string) => {
@@ -54,6 +66,57 @@ export default function BranchMyTargetPage() {
     }, 0);
     return () => window.clearTimeout(timer);
   }, [loadTarget, monthKey]);
+
+  useEffect(() => {
+    fetch("/api/branchadmin/coordinators", { cache: "no-store" })
+      .then((r) => r.json())
+      .then(
+        (data: {
+          coordinators?: {
+            id: string;
+            fullName: string;
+            employeeCode: string;
+            designation: string;
+            monthlyTarget: number;
+            achievedAmount: number;
+            commissionPercent: number;
+          }[];
+        }) => {
+          setCoordinators(data.coordinators ?? []);
+        }
+      )
+      .catch(() => {});
+  }, []);
+
+  const handleSaveCoordinatorTarget = async (coord: {
+    id: string;
+    monthlyTarget: number;
+    commissionPercent: number;
+  }) => {
+    setSavingCoordId(coord.id);
+    setBanner(null);
+    setError(null);
+    try {
+      const res = await fetch(`/api/branchadmin/coordinators/${coord.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          monthlyTarget: coord.monthlyTarget,
+          commissionPercent: coord.commissionPercent,
+        }),
+      });
+      if (!res.ok) {
+        const d = (await res.json()) as { error?: string };
+        setError(d.error || "Unable to update coordinator target.");
+      } else {
+        setBanner("Coordinator target & commission updated.");
+      }
+    } catch {
+      setError("Network error while updating coordinator target.");
+    } finally {
+      setSavingCoordId(null);
+    }
+  };
 
   const handleMonthChange = (nextMonth: string) => {
     setLoading(true);
@@ -384,6 +447,118 @@ export default function BranchMyTargetPage() {
             </button>
           </div>
         </form>
+      </section>
+
+      {/* Coordinator Targets & Commission */}
+      <section className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-2xs">
+        <div className="mb-4">
+          <h2 className="text-sm font-bold text-slate-900">
+            Coordinator Targets &amp; Commission
+          </h2>
+          <p className="text-xs text-slate-500">
+            Assign individual monthly targets and commission % for Field Sales
+            Agents and Site Survey Agents. Office Employees do not have sales
+            targets.
+          </p>
+        </div>
+
+        {coordinators.length === 0 ? (
+          <p className="text-xs text-slate-500">
+            No coordinators found in this branch.
+          </p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead className="bg-slate-50 text-[11px] font-bold uppercase text-slate-500">
+                <tr>
+                  <th className="px-3 py-2.5">Coordinator</th>
+                  <th className="px-3 py-2.5">Role / Designation</th>
+                  <th className="px-3 py-2.5">Monthly Target (₹)</th>
+                  <th className="px-3 py-2.5">Commission (%)</th>
+                  <th className="px-3 py-2.5 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {coordinators.map((c) => {
+                  const isOffice = c.designation === "Office Employee";
+                  return (
+                    <tr key={c.id}>
+                      <td className="px-3 py-2.5 font-bold text-slate-900">
+                        {c.fullName}{" "}
+                        <span className="text-[10px] font-semibold text-slate-400">
+                          ({c.employeeCode})
+                        </span>
+                      </td>
+                      <td className="px-3 py-2.5 text-slate-700">
+                        {c.designation}
+                      </td>
+                      <td className="px-3 py-2.5">
+                        {isOffice ? (
+                          <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-500">
+                            No Target (Office Role)
+                          </span>
+                        ) : (
+                          <input
+                            type="number"
+                            min={0}
+                            value={c.monthlyTarget}
+                            onChange={(e) =>
+                              setCoordinators((prev) =>
+                                prev.map((item) =>
+                                  item.id === c.id
+                                    ? {
+                                        ...item,
+                                        monthlyTarget:
+                                          Number(e.target.value) || 0,
+                                      }
+                                    : item
+                                )
+                              )
+                            }
+                            className="h-8 w-28 rounded-lg border border-slate-200 px-2 text-xs font-bold text-slate-900 focus:border-emerald-600 focus:outline-none"
+                          />
+                        )}
+                      </td>
+                      <td className="px-3 py-2.5">
+                        <input
+                          type="number"
+                          min={0}
+                          max={100}
+                          step="0.1"
+                          value={c.commissionPercent}
+                          onChange={(e) =>
+                            setCoordinators((prev) =>
+                              prev.map((item) =>
+                                item.id === c.id
+                                  ? {
+                                      ...item,
+                                      commissionPercent:
+                                        Number(e.target.value) || 0,
+                                    }
+                                  : item
+                              )
+                            )
+                          }
+                          className="h-8 w-20 rounded-lg border border-slate-200 px-2 text-xs font-bold text-slate-900 focus:border-emerald-600 focus:outline-none"
+                        />
+                      </td>
+                      <td className="px-3 py-2.5 text-right">
+                        <button
+                          type="button"
+                          disabled={savingCoordId === c.id}
+                          onClick={() => void handleSaveCoordinatorTarget(c)}
+                          className="rounded-lg bg-[#0A8A2A] px-3 py-1.5 text-[11px] font-bold text-white hover:bg-[#086E21] disabled:opacity-60 cursor-pointer"
+                        >
+                          {savingCoordId === c.id ? "Saving..." : "Save"}
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
       </section>
     </div>
   );

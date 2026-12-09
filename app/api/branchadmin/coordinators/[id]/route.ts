@@ -25,6 +25,8 @@ interface UpdateCoordinatorBody {
   status?: "Active" | "On Leave" | "Inactive";
   issueJoiningLetter?: boolean;
   joiningLetterRemarks?: string;
+  decision?: "approve" | "reject";
+  rejectionReason?: string;
 }
 
 export async function PATCH(
@@ -129,6 +131,20 @@ export async function PATCH(
       doc.joiningLetterRemarks = body.joiningLetterRemarks.trim();
     }
 
+    if (body.decision === "approve") {
+      doc.approvalStatus = "Approved";
+      doc.status = "Active";
+      doc.rejectionReason = "";
+      if (doc.employeeCode.startsWith("REQ-")) {
+        doc.employeeCode = doc.employeeCode.replace(/^REQ-/, "SPN-");
+      }
+    } else if (body.decision === "reject") {
+      doc.approvalStatus = "Rejected";
+      doc.status = "Inactive";
+      doc.rejectionReason =
+        body.rejectionReason?.trim() || "KYC verification did not meet criteria.";
+    }
+
     if (body.issueJoiningLetter) {
       doc.joiningLetterStatus = "Issued";
       if (!doc.joiningLetterNumber) {
@@ -141,6 +157,17 @@ export async function PATCH(
     }
 
     await doc.save();
+
+    if (body.decision === "approve" || body.decision === "reject") {
+      const approvedCount = await BranchCoordinator.countDocuments({
+        branchId: session.branchId,
+        approvalStatus: { $ne: "Rejected" },
+        status: { $ne: "Inactive" },
+      });
+      await Branch.findByIdAndUpdate(session.branchId, {
+        $set: { agentsCount: approvedCount },
+      });
+    }
 
     return NextResponse.json(
       {
@@ -173,6 +200,20 @@ export async function PATCH(
             : null,
           joiningLetterRemarks: doc.joiningLetterRemarks,
           status: doc.status,
+          onboardingType: doc.onboardingType,
+          approvalStatus: doc.approvalStatus,
+          rejectionReason: doc.rejectionReason,
+          panNumber: doc.panNumber,
+          panCardUrl: doc.panCardUrl,
+          aadhaarNumber: doc.aadhaarNumber,
+          aadhaarFrontUrl: doc.aadhaarFrontUrl,
+          aadhaarBackUrl: doc.aadhaarBackUrl,
+          profilePhotoUrl: doc.profilePhotoUrl,
+          bankAccountHolder: doc.bankAccountHolder,
+          bankName: doc.bankName,
+          bankAccountNumber: doc.bankAccountNumber,
+          bankIfscCode: doc.bankIfscCode,
+          cancelledChequeUrl: doc.cancelledChequeUrl,
         },
       },
       { status: 200 }

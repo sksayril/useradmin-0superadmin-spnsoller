@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useState, useSyncExternalStore } from "r
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { JoiningLetterModal } from "@/components/branchadmin/JoiningLetterModal";
+import { AgentKycReviewModal } from "@/components/shared/AgentKycReviewModal";
 import { EyeIcon, EyeOffIcon } from "@/components/superadmin/auth/AuthIcons";
 import {
   getBranchAdminClientSession,
@@ -31,10 +32,14 @@ export default function BranchCoordinatorsPage() {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [letterFilter, setLetterFilter] = useState<"All" | "Issued" | "Not Issued">("All");
+  const [approvalFilter, setApprovalFilter] = useState<"All" | "Pending" | "Approved" | "Rejected">("All");
   const [banner, setBanner] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [addOpen, setAddOpen] = useState(false);
   const [letterCoordinator, setLetterCoordinator] = useState<CoordinatorDTO | null>(
+    null
+  );
+  const [kycCoordinator, setKycCoordinator] = useState<CoordinatorDTO | null>(
     null
   );
 
@@ -181,7 +186,48 @@ export default function BranchCoordinatorsPage() {
     }
   };
 
+  const handleKycDecision = async (input: {
+    id: string;
+    decision: "approve" | "reject";
+    rejectionReason?: string;
+    monthlyTarget: number;
+    baseSalary: number;
+    commissionPercent: number;
+    issueJoiningLetter: boolean;
+  }) => {
+    setError(null);
+    const res = await fetch(`/api/branchadmin/coordinators/${input.id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(input),
+    });
+    const data = (await res.json()) as {
+      coordinator?: CoordinatorDTO;
+      error?: string;
+    };
+    if (!res.ok || !data.coordinator) {
+      setError(data.error || "Unable to update coordinator request.");
+      return;
+    }
+
+    setKycCoordinator(null);
+    setBanner(
+      input.decision === "approve"
+        ? `Approved ${data.coordinator.fullName} (${data.coordinator.employeeCode}) for this branch!`
+        : `Rejected signup request for ${data.coordinator.fullName}.`
+    );
+    await loadCoordinators();
+  };
+
+  const pendingRequestsCount = coordinators.filter(
+    (c) => c.approvalStatus === "Pending"
+  ).length;
+
   const filtered = coordinators.filter((c) => {
+    const matchApproval =
+      approvalFilter === "All" ||
+      (c.approvalStatus || "Approved") === approvalFilter;
+    if (!matchApproval) return false;
     const matchLetter =
       letterFilter === "All" || c.joiningLetterStatus === letterFilter;
     if (!matchLetter) return false;
@@ -234,7 +280,7 @@ export default function BranchCoordinatorsPage() {
       </div>
 
       {/* Summary Strip */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-2xs">
           <p className="text-xs text-slate-500">Total Coordinators</p>
           <p className="mt-1 text-2xl font-extrabold text-slate-900">
@@ -257,7 +303,40 @@ export default function BranchCoordinatorsPage() {
             {Math.max(0, coordinators.length - issuedCount)}
           </p>
         </div>
+        <button
+          type="button"
+          onClick={() => setApprovalFilter("Pending")}
+          className="rounded-2xl border border-amber-300 bg-white p-4 text-left shadow-2xs transition-colors hover:bg-amber-50/60 cursor-pointer"
+        >
+          <p className="text-xs font-semibold text-amber-800">
+            Pending KYC Signup Requests
+          </p>
+          <p className="mt-1 text-2xl font-extrabold text-amber-700">
+            {pendingRequestsCount}
+          </p>
+        </button>
       </div>
+
+      {pendingRequestsCount > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs">
+          <div>
+            <span className="font-extrabold text-amber-900">
+              {pendingRequestsCount} Agent Signup Request
+              {pendingRequestsCount > 1 ? "s" : ""} Pending Approval
+            </span>
+            <p className="mt-0.5 text-amber-800/90">
+              Self-registered agents submitted PAN, Aadhaar &amp; Bank details for your branch. Review KYC to approve onboarding.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setApprovalFilter("Pending")}
+            className="rounded-lg bg-amber-600 px-3.5 py-1.5 font-bold text-white hover:bg-amber-700 cursor-pointer"
+          >
+            Show Pending Requests ({pendingRequestsCount})
+          </button>
+        </div>
+      )}
 
       {banner && (
         <div
@@ -288,24 +367,50 @@ export default function BranchCoordinatorsPage() {
             className="h-9 w-full max-w-xs rounded-lg border border-slate-200 bg-slate-50/70 px-3 text-xs text-slate-900 focus:border-emerald-600 focus:bg-white focus:outline-none"
           />
 
-          <div className="flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 p-0.5">
-            {(["All", "Issued", "Not Issued"] as const).map((status) => (
-              <button
-                key={status}
-                type="button"
-                onClick={() => setLetterFilter(status)}
-                className={`rounded-md px-2.5 py-1 text-xs font-semibold cursor-pointer ${letterFilter === status
-                  ? "bg-white text-emerald-700 shadow-2xs"
-                  : "text-slate-600 hover:text-slate-900"
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 p-0.5">
+              {(["All", "Pending", "Approved", "Rejected"] as const).map(
+                (st) => (
+                  <button
+                    key={st}
+                    type="button"
+                    onClick={() => setApprovalFilter(st)}
+                    className={`rounded-md px-2.5 py-1 text-xs font-semibold cursor-pointer ${
+                      approvalFilter === st
+                        ? "bg-white text-[#0A8A2A] shadow-2xs"
+                        : "text-slate-600 hover:text-slate-900"
+                    }`}
+                  >
+                    {st === "Pending"
+                      ? `Requests (${pendingRequestsCount})`
+                      : st === "All"
+                      ? "All Status"
+                      : st}
+                  </button>
+                )
+              )}
+            </div>
+
+            <div className="flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 p-0.5">
+              {(["All", "Issued", "Not Issued"] as const).map((status) => (
+                <button
+                  key={status}
+                  type="button"
+                  onClick={() => setLetterFilter(status)}
+                  className={`rounded-md px-2.5 py-1 text-xs font-semibold cursor-pointer ${
+                    letterFilter === status
+                      ? "bg-white text-emerald-700 shadow-2xs"
+                      : "text-slate-600 hover:text-slate-900"
                   }`}
-              >
-                {status === "All"
-                  ? "All Letters"
-                  : status === "Issued"
+                >
+                  {status === "All"
+                    ? "All Letters"
+                    : status === "Issued"
                     ? "Letter Issued"
                     : "Pending"}
-              </button>
-            ))}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
 
@@ -442,23 +547,52 @@ export default function BranchCoordinatorsPage() {
                         </div>
                       </td>
                       <td className="py-3 pr-3 whitespace-nowrap">
-                        {coord.joiningLetterStatus === "Issued" ? (
-                          <div>
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          {coord.approvalStatus === "Pending" && (
+                            <span className="inline-flex items-center rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-800">
+                              Signup Request
+                            </span>
+                          )}
+                          {coord.approvalStatus === "Rejected" && (
+                            <span className="inline-flex items-center rounded-full bg-red-100 px-2 py-0.5 text-[10px] font-bold text-red-700">
+                              Rejected
+                            </span>
+                          )}
+                          {coord.joiningLetterStatus === "Issued" ? (
                             <span className="inline-flex items-center rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700">
                               Issued
                             </span>
-                            <div className="mt-0.5 font-mono text-[10px] text-slate-500">
-                              {coord.joiningLetterNumber}
-                            </div>
+                          ) : (
+                            <span className="inline-flex items-center rounded-full bg-amber-50 px-2.5 py-0.5 text-[11px] font-bold text-amber-700">
+                              Pending Letter
+                            </span>
+                          )}
+                        </div>
+                        {coord.joiningLetterStatus === "Issued" && (
+                          <div className="mt-0.5 font-mono text-[10px] text-slate-500">
+                            {coord.joiningLetterNumber}
                           </div>
-                        ) : (
-                          <span className="inline-flex items-center rounded-full bg-amber-50 px-2.5 py-0.5 text-[11px] font-bold text-amber-700">
-                            Pending Assignment
-                          </span>
                         )}
                       </td>
                       <td className="py-3 text-right whitespace-nowrap">
                         <div className="inline-flex items-center gap-1.5">
+                          {(coord.onboardingType === "SelfSignup" ||
+                            Boolean(coord.panNumber) ||
+                            coord.approvalStatus === "Pending") && (
+                            <button
+                              type="button"
+                              onClick={() => setKycCoordinator(coord)}
+                              className={`rounded-md border px-2.5 py-1 text-xs font-bold cursor-pointer ${
+                                coord.approvalStatus === "Pending"
+                                  ? "border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-600 hover:text-white"
+                                  : "border-slate-200 bg-white text-slate-700 hover:bg-slate-100"
+                              }`}
+                            >
+                              {coord.approvalStatus === "Pending"
+                                ? "Review KYC & Approve"
+                                : "View KYC"}
+                            </button>
+                          )}
                           <button
                             type="button"
                             onClick={() => setLetterCoordinator(coord)}
@@ -742,6 +876,14 @@ export default function BranchCoordinatorsPage() {
             `Joining Letter (${updated.joiningLetterNumber}) assigned to ${updated.fullName}.`
           );
         }}
+      />
+
+      {/* Agent KYC & Bank Review Modal */}
+      <AgentKycReviewModal
+        key={kycCoordinator?.id ?? "kyc-closed"}
+        coordinator={kycCoordinator}
+        onClose={() => setKycCoordinator(null)}
+        onDecision={handleKycDecision}
       />
     </div>
   );

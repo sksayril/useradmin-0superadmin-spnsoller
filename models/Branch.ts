@@ -79,6 +79,12 @@ const branchSchema = new Schema(
       default: 25,
       min: 0,
     },
+    commissionPercent: {
+      type: Number,
+      default: 5,
+      min: 0,
+      max: 100,
+    },
     agentsCount: {
       type: Number,
       default: 0,

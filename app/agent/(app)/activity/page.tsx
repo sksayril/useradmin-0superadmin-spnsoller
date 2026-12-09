@@ -2,7 +2,6 @@
 
 import React from "react";
 import Link from "next/link";
-import { MONTH_ACTIVITY_METRICS } from "@/lib/agent-dummy-data";
 import { BackArrowIcon, CartIcon } from "@/components/user/UserIcons";
 import { useAgentApp } from "@/components/agent/AgentAppContext";
 import {
@@ -14,6 +13,7 @@ import { AgentMobileShell } from "@/components/agent/AgentMobileShell";
 
 export default function AgentActivityPage() {
   const {
+    agent,
     checkInTime,
     checkOutTime,
     meetingsCount,
@@ -51,7 +51,7 @@ export default function AgentActivityPage() {
         <section className="mt-4 grid grid-cols-2 gap-3">
           {[
             { label: "New Leads", value: newLeadsCount, Icon: UserPlusLeadIcon },
-            { label: "Orders", value: MONTH_ACTIVITY_METRICS.orders, Icon: CartIcon },
+            { label: "Orders", value: agent.totalOrders ?? 0, Icon: CartIcon },
             { label: "Today Meetings", value: meetingsCount, Icon: HandshakeIcon },
             { label: "Follow-ups", value: followUpsCount, Icon: FileNoteIcon },
           ].map(({ label, value, Icon }) => (

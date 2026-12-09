@@ -128,6 +128,71 @@ const branchCoordinatorSchema = new Schema(
       enum: ["Active", "On Leave", "Inactive"],
       default: "Active",
     },
+    onboardingType: {
+      type: String,
+      enum: ["AdminCreated", "SelfSignup"],
+      default: "AdminCreated",
+    },
+    approvalStatus: {
+      type: String,
+      enum: ["Approved", "Pending", "Rejected"],
+      default: "Approved",
+      index: true,
+    },
+    rejectionReason: {
+      type: String,
+      default: "",
+      trim: true,
+      maxlength: 300,
+    },
+    panNumber: {
+      type: String,
+      default: "",
+      uppercase: true,
+      trim: true,
+      maxlength: 20,
+    },
+    panCardUrl: { type: String, default: "" },
+    panCardKey: { type: String, default: "" },
+    aadhaarNumber: {
+      type: String,
+      default: "",
+      trim: true,
+      maxlength: 20,
+    },
+    aadhaarFrontUrl: { type: String, default: "" },
+    aadhaarFrontKey: { type: String, default: "" },
+    aadhaarBackUrl: { type: String, default: "" },
+    aadhaarBackKey: { type: String, default: "" },
+    profilePhotoUrl: { type: String, default: "" },
+    profilePhotoKey: { type: String, default: "" },
+    bankAccountHolder: {
+      type: String,
+      default: "",
+      trim: true,
+      maxlength: 120,
+    },
+    bankName: {
+      type: String,
+      default: "",
+      trim: true,
+      maxlength: 120,
+    },
+    bankAccountNumber: {
+      type: String,
+      default: "",
+      trim: true,
+      maxlength: 40,
+    },
+    bankIfscCode: {
+      type: String,
+      default: "",
+      uppercase: true,
+      trim: true,
+      maxlength: 20,
+    },
+    cancelledChequeUrl: { type: String, default: "" },
+    cancelledChequeKey: { type: String, default: "" },
   },
   {
     timestamps: true,
@@ -146,7 +211,10 @@ if (
   existingCoordinatorModel &&
   (!existingCoordinatorModel.schema.path("passwordEncrypted") ||
     !existingCoordinatorModel.schema.path("totalSalesCount") ||
-    !existingCoordinatorModel.schema.path("walletBalance"))
+    !existingCoordinatorModel.schema.path("walletBalance") ||
+    !existingCoordinatorModel.schema.path("approvalStatus") ||
+    !existingCoordinatorModel.schema.path("panNumber") ||
+    !existingCoordinatorModel.schema.path("bankAccountNumber"))
 ) {
   mongoose.deleteModel("BranchCoordinator");
 }

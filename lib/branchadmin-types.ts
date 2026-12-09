@@ -68,6 +68,20 @@ export interface CoordinatorDTO {
   joiningLetterIssuedAt: string | null;
   joiningLetterRemarks: string;
   status: "Active" | "On Leave" | "Inactive";
+  onboardingType?: "AdminCreated" | "SelfSignup";
+  approvalStatus?: "Approved" | "Pending" | "Rejected";
+  rejectionReason?: string;
+  panNumber?: string;
+  panCardUrl?: string;
+  aadhaarNumber?: string;
+  aadhaarFrontUrl?: string;
+  aadhaarBackUrl?: string;
+  profilePhotoUrl?: string;
+  bankAccountHolder?: string;
+  bankName?: string;
+  bankAccountNumber?: string;
+  bankIfscCode?: string;
+  cancelledChequeUrl?: string;
 }
 
 export interface BranchTargetCategoryDTO {

@@ -271,31 +271,20 @@ export function SiteFooter() {
           <div className="mt-4 space-y-2.5 text-xs text-emerald-100/85">
             <p className="flex items-center gap-2">
               <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-white/10 text-amber-300">
-                📞
-              </span>
-              <a
-                href="tel:+918777376112"
-                className="font-semibold hover:text-white"
-              >
-                {SPN_COMPANY.phones[0]}
-              </a>
-            </p>
-            <p className="flex items-center gap-2">
-              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-white/10 text-amber-300">
-                📱
-              </span>
-              <a
-                href="tel:+919143253680"
-                className="font-semibold hover:text-white"
-              >
-                {SPN_COMPANY.phones[1]}
-              </a>
-            </p>
-            <p className="flex items-center gap-2">
-              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-white/10 text-amber-300">
                 📍
               </span>
               <span>{SPN_COMPANY.region}</span>
+            </p>
+            <p className="flex items-center gap-2">
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-white/10 text-amber-300">
+                ✉️
+              </span>
+              <a
+                href={`mailto:${SPN_COMPANY.email}`}
+                className="font-semibold hover:text-white"
+              >
+                {SPN_COMPANY.email}
+              </a>
             </p>
             <p className="flex items-center gap-2">
               <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-white/10 text-amber-300">

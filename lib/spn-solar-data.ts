@@ -3,7 +3,8 @@ export const SPN_COMPANY = {
   legalName: "SPN Services Private Limited",
   website: "https://spnsolarenergy.com",
   phones: ["+91 87773 76112", "+91 91432 53680"],
-  region: "Kolkata & Across West Bengal",
+  region: "Ep Block, EP-Y1, EP Block, Sector V, Bidhannagar, Kolkata, West Bengal 700091",
+  email: "Sukumar.maxlife@gmail.com",
   tagline: "Clean, Reliable & Subsidy-Ready Rooftop Solar Solutions",
 } as const;
 

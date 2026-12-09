@@ -31,6 +31,7 @@ export async function POST(request: Request) {
         await connectToDatabase();
         const seeded = await BranchCoordinator.findOne({
           status: { $ne: "Inactive" },
+          approvalStatus: { $ne: "Rejected" },
         })
           .sort({ createdAt: 1 })
           .lean();
@@ -145,6 +146,26 @@ export async function POST(request: Request) {
       );
     }
 
+    if (coordinator.approvalStatus === "Pending") {
+      return NextResponse.json(
+        {
+          error: `Your application for ${coordinator.branchName} (${coordinator.branchCode}) is pending approval from your Branch Admin / Super Admin.`,
+        },
+        { status: 403 }
+      );
+    }
+
+    if (coordinator.approvalStatus === "Rejected") {
+      return NextResponse.json(
+        {
+          error: `Your application for ${coordinator.branchName} was not approved${
+            coordinator.rejectionReason ? `: ${coordinator.rejectionReason}` : "."
+          }`,
+        },
+        { status: 403 }
+      );
+    }
+
     if (coordinator.status === "Inactive") {
       return NextResponse.json(
         { error: "Your Coordinator account is currently Inactive." },
@@ -220,6 +241,7 @@ export async function POST(request: Request) {
             ? new Date(coordinator.joiningLetterIssuedAt).toISOString()
             : null,
           joiningLetterRemarks: coordinator.joiningLetterRemarks || "",
+          profilePhotoUrl: coordinator.profilePhotoUrl || "",
         },
         branch: {
           id: String(branch._id),

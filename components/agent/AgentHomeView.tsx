@@ -33,7 +33,6 @@ export function AgentHomeView() {
     meetingsCount,
     logSolarSale,
   } = useAgentApp();
-  const [addMoneyOpen, setAddMoneyOpen] = useState(false);
   const [letterOpen, setLetterOpen] = useState(false);
   const [saleOpen, setSaleOpen] = useState(false);
   const [saleTitle, setSaleTitle] = useState("");
@@ -42,6 +41,7 @@ export function AgentHomeView() {
   const [savingSale, setSavingSale] = useState(false);
   const [period, setPeriod] = useState("This Month");
 
+  const isOfficeEmployee = agent.designation === "Office Employee";
   const targetAmt = agent.monthlyTarget || 0;
   const achievedAmt = agent.achievedAmount || 0;
   const remainingAmt = Math.max(0, targetAmt - achievedAmt);
@@ -81,10 +81,7 @@ export function AgentHomeView() {
   }).format(walletBalance);
 
   return (
-    <AgentMobileShell
-      addMoneyOpen={addMoneyOpen}
-      onCloseAddMoney={() => setAddMoneyOpen(false)}
-    >
+    <AgentMobileShell>
       <div className="px-4 pt-4">
         {/* Header */}
         <header className="flex items-center justify-between">
@@ -178,14 +175,6 @@ export function AgentHomeView() {
                 </p>
               </div>
             </div>
-
-            <button
-              type="button"
-              onClick={() => setAddMoneyOpen(true)}
-              className="shrink-0 rounded-xl bg-white px-3 py-2 text-xs font-bold text-[#0E7A26] shadow-xs transition-transform active:scale-95 cursor-pointer"
-            >
-              + Add Money
-            </button>
           </div>
         </section>
 
@@ -210,6 +199,64 @@ export function AgentHomeView() {
           ))}
         </section>
 
+        {/* Office Employee View: Attendance & Salary (No Target) */}
+        {isOfficeEmployee ? (
+          <section className="mt-5 space-y-4">
+            <div className="rounded-2xl border border-emerald-200/80 bg-white p-4 shadow-2xs">
+              <div className="flex items-center justify-between">
+                <h2 className="text-sm font-bold text-slate-900">
+                  Salary &amp; Payroll
+                </h2>
+                <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[10px] font-bold text-[#0E7A26]">
+                  Office Employee
+                </span>
+              </div>
+              <div className="mt-3 grid grid-cols-2 gap-3 text-xs">
+                <div className="rounded-xl bg-slate-50 p-3">
+                  <p className="text-[11px] text-slate-500">Monthly Base Salary</p>
+                  <p className="mt-1 text-base font-extrabold text-slate-900">
+                    ₹{(agent.baseSalary || 0).toLocaleString("en-IN")}
+                  </p>
+                </div>
+                <div className="rounded-xl bg-emerald-50/70 p-3">
+                  <p className="text-[11px] text-emerald-700">Wallet Balance</p>
+                  <p className="mt-1 text-base font-extrabold text-[#0E7A26]">
+                    ₹{formattedWallet}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-2xs">
+              <div className="flex items-center justify-between">
+                <h2 className="text-sm font-bold text-slate-900">
+                  Today&apos;s Attendance
+                </h2>
+                <Link
+                  href="/agent/attendance"
+                  className="text-xs font-bold text-[#0E7A26] hover:underline"
+                >
+                  Open Attendance →
+                </Link>
+              </div>
+              <div className="mt-3 space-y-2 text-xs">
+                <div className="flex justify-between rounded-xl bg-emerald-50/75 px-3 py-2.5">
+                  <span className="font-bold text-slate-900">Check In</span>
+                  <span className="font-semibold text-slate-700">
+                    {checkInTime}
+                  </span>
+                </div>
+                <div className="flex justify-between rounded-xl bg-slate-50 px-3 py-2.5">
+                  <span className="font-bold text-slate-900">Check Out</span>
+                  <span className="font-semibold text-slate-600">
+                    {checkOutTime}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </section>
+        ) : (
+        <>
         {/* My Target Progress */}
         <section className="mt-5">
           <div className="flex items-center justify-between gap-2">
@@ -378,6 +425,8 @@ export function AgentHomeView() {
             </div>
           </div>
         </section>
+        </>
+        )}
 
         {saleOpen && (
           <div
