@@ -31,6 +31,8 @@ const BRANCH_NAV_ITEMS = [
     Icon: UsersIcon,
   },
   { label: "My Target", href: "/branchadmin/my-target", Icon: ZapIcon },
+  { label: "Customers", href: "/branchadmin/customers", Icon: UsersIcon },
+  { label: "Attendance", href: "/branchadmin/attendance", Icon: ChartBarIcon },
   { label: "My PnL", href: "/branchadmin/my-pnl", Icon: ChartBarIcon },
 ];
 
