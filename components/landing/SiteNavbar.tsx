@@ -41,11 +41,10 @@ export function SiteNavbar() {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`rounded-lg px-3 py-2 text-[13px] font-semibold transition-colors ${
-                  active
-                    ? "bg-emerald-50 text-[#0A7A25]"
-                    : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
-                }`}
+                className={`rounded-lg px-3 py-2 text-[13px] font-semibold transition-colors ${active
+                  ? "bg-emerald-50 text-[#0A7A25]"
+                  : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                  }`}
               >
                 {item.label}
               </Link>
@@ -88,13 +87,6 @@ export function SiteNavbar() {
                 >
                   Branch Admin Portal
                 </Link>
-                <Link
-                  href="/superadmin/login"
-                  onClick={() => setPortalsOpen(false)}
-                  className="block rounded-lg px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-emerald-50 hover:text-[#0A7A25]"
-                >
-                  Super Admin Panel
-                </Link>
               </div>
             )}
           </div>
@@ -129,11 +121,10 @@ export function SiteNavbar() {
                   key={item.href}
                   href={item.href}
                   onClick={() => setMobileOpen(false)}
-                  className={`rounded-lg px-3 py-2 text-xs font-semibold ${
-                    active
-                      ? "bg-emerald-50 text-[#0A7A25]"
-                      : "bg-slate-50 text-slate-700"
-                  }`}
+                  className={`rounded-lg px-3 py-2 text-xs font-semibold ${active
+                    ? "bg-emerald-50 text-[#0A7A25]"
+                    : "bg-slate-50 text-slate-700"
+                    }`}
                 >
                   {item.label}
                 </Link>
@@ -161,13 +152,6 @@ export function SiteNavbar() {
               className="rounded-lg border border-slate-200 px-2 py-2 text-center text-[11px] font-semibold text-slate-700"
             >
               Branch Admin
-            </Link>
-            <Link
-              href="/superadmin/login"
-              onClick={() => setMobileOpen(false)}
-              className="rounded-lg border border-slate-200 px-2 py-2 text-center text-[11px] font-semibold text-slate-700"
-            >
-              Super Admin
             </Link>
           </div>
         </div>

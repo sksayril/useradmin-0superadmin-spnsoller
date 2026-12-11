@@ -251,15 +251,6 @@ export function SiteFooter() {
                 <span>Branch Admin Portal</span>
               </Link>
             </li>
-            <li>
-              <Link
-                href="/superadmin/login"
-                className="inline-flex items-center gap-1.5 text-emerald-100/85 hover:text-amber-300"
-              >
-                <span className="text-amber-300">●</span>
-                <span>Super Admin Dashboard</span>
-              </Link>
-            </li>
           </ul>
         </div>
 
